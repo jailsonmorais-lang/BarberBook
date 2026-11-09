@@ -1,69 +1,270 @@
-{% extends "base_painel.html" %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Administrativo - Barbearia Morais</title>
+    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/painel.css') }}"> -->
+    <link rel="stylesheet" href="../static/css/painel.css">
+</head>
+<body class="admin">
 
-{% block content %}
-    <h1>Painel Administrativo</h1>
-    <a href="/logout" class="painel-sair">
-        Sair
-    </a>
-<section>
-    <div class="painel-periodo">
-        <div class="painel-hoje">
-            <h2>Hoje</h2>
-            <p>{{ agendamentos_hoje }} agendamento(s)</p>
+    <!-- ===================== CABEÇALHO / MENU ===================== -->
+    <header class="topo">
+        <div class="topo-marca">
+            <span class="logo">Barbearia Morais</span>
+            <span class="topo-subtitulo">Painel Administrativo</span>
         </div>
-    </div>
-    <div class="painel-periodo">
-        <div class="painel-semana">
-            <h2>Semana</h2>
-            <p>{{ agendamentos_semana }} agendamento(s)</p>
+
+        <nav class="menu">
+            <ul class="menu-lista">
+                <li><a href="#visao-geral" class="menu-link">Visão Geral</a></li>
+                <li><a href="#agenda" class="menu-link">Agenda do Dia</a></li>
+                <li><a href="#novo-agendamento" class="menu-link">Novo Agendamento</a></li>
+                <li><a href="#clientes" class="menu-link">Clientes</a></li>
+                <li><a href="#servicos" class="menu-link">Serviços</a></li>
+            </ul>
+        </nav>
+
+        <div class="topo-usuario">
+            <span class="usuario-nome">Olá, Barbeiro</span>
+            <a href="#" class="btn btn-sair">Sair</a>
         </div>
-    </div>
-    <div class="painel-periodo">
-        <div class="painel-mes">
-            <h2>Mês</h2>
-            <p>{{ agendamentos_mes }} agendamento(s)</p>            
-        </div>
-    </div>
-    <div class="painel-periodo">
-        <div class="painel-ano">
-            <h2>Ano</h2>
-            <p>{{ agendamentos_ano }} agendamento(s)</p>
-        </div>
-    </div>
-</section>
+    </header>
 
-    <div class="painel-agenda">
-        <table>
-            <thead>
-                <tr>
-                    <th>Horário</th>
-                    <th>Cliente</th>
-                    <th>Barbeiro</th>W
-                    <th>Serviço</th>
-                    <th>Valor</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for agendamento in agendamentos_hoje_list %}
-                    <tr>
-                        <td>{{ agendamento.data_hora.strftime('%H:%M') }}</td>
-                        <td>{{ agendamento.nome_cliente }}</td>
-                        <td>{{ agendamento.barbeiro }}</td>
-                        <td>{{ agendamento.corte_nome }}</td>
-                        <td>{{ "%.2f"|format(agendamento.corte_preco) }}</td>
-                        <td>{{ agendamento.status }}</td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="6">Nenhum agendamento para hoje.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
+    <main class="conteudo">
 
+        <!-- ===================== PARTE 1: COCKPIT ===================== -->
+        <section id="visao-geral" class="secao secao-cockpit">
+            <h1 class="titulo-principal">Bem-vindo, Barbeiro!</h1>
+            <p class="data-hoje">Hoje é <span class="data">00/00/0000</span></p>
 
+            <div class="cards-resumo">
+                <div class="card card-agendamentos">
+                    <h3 class="card-titulo">Agendamentos hoje</h3>
+                    <p class="card-numero">0</p>
+                </div>
 
+                <div class="card card-concluidos">
+                    <h3 class="card-titulo">Atendimentos concluídos</h3>
+                    <p class="card-numero">0</p>
+                </div>
 
-{% endblock %}
+                <div class="card card-cancelamentos">
+                    <h3 class="card-titulo">Cancelamentos</h3>
+                    <p class="card-numero">0</p>
+                </div>
+
+                <div class="card card-novos-clientes">
+                    <h3 class="card-titulo">Novos clientes</h3>
+                    <p class="card-numero">0</p>
+                </div>
+
+                <div class="card card-faturamento">
+                    <h3 class="card-titulo">Faturamento previsto</h3>
+                    <p class="card-numero">R$ 0,00</p>
+                </div>
+
+                <div class="card card-proximo">
+                    <h3 class="card-titulo">Próximo cliente</h3>
+                    <p class="card-texto">
+                        <span class="proximo-horario">00:00</span> -
+                        <span class="proximo-nome">Nome do cliente</span>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================== PARTE 2: AGENDA DO DIA ===================== -->
+        <section id="agenda" class="secao secao-agenda">
+            <div class="secao-cabecalho">
+                <h2 class="titulo-secao">Agenda do Dia</h2>
+
+                <!-- Filtro por data (extra): permite ver outros dias -->
+                <form action="" method="GET" class="form-filtro-data">
+                    <label for="filtro-data">Data:</label>
+                    <input type="date" id="filtro-data" name="data" class="input">
+                    <button type="submit" class="btn btn-secundario">Filtrar</button>
+                </form>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela tabela-agenda">
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Cliente</th>
+                            <th>Telefone</th>
+                            <th>Serviço</th>
+                            <th>Duração</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Exemplo de linha: repita com o for do Jinja -->
+                        <tr class="linha-agendamento">
+                            <td class="col-horario">09:00</td>
+                            <td class="col-cliente">Cliente X</td>
+                            <td class="col-telefone">(00) 00000-0000</td>
+                            <td class="col-servico">Corte</td>
+                            <td class="col-duracao">30 min</td>
+                            <td class="col-valor">R$ 0,00</td>
+                            <td class="col-status">
+                                <span class="status status-agendado">Agendado</span>
+                            </td>
+                            <td class="col-acoes">
+                                <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
+                                <button type="button" class="btn btn-pequeno btn-cancelar">Cancelar</button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mensagem para quando não houver agendamentos -->
+            <p class="mensagem-vazia">Nenhum agendamento para este dia.</p>
+        </section>
+
+        <!-- ===================== PARTE 3: AGENDAMENTO BALCÃO ===================== -->
+        <section id="novo-agendamento" class="secao secao-balcao">
+            <div class="secao-cabecalho">
+                <h2 class="titulo-secao">Agendamento Balcão</h2>
+                <button type="button" class="btn btn-destaque" id="btn-novo-agendamento">+ Novo Agendamento</button>
+            </div>
+
+            <form action="" method="POST" class="formulario form-agendamento-balcao">
+                <div class="campo">
+                    <label for="nome-cliente">Nome do cliente</label>
+                    <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva" required>
+                </div>
+
+                <div class="campo">
+                    <label for="telefone-cliente">Telefone</label>
+                    <input type="tel" id="telefone-cliente" name="telefone_cliente" class="input" placeholder="(00) 00000-0000" required>
+                </div>
+
+                <div class="campo">
+                    <label for="servico">Serviço</label>
+                    <select id="servico" name="servico_id" class="input" required>
+                        <option value="">Selecione um serviço</option>
+                        <!-- Repita com o for do Jinja -->
+                        <option value="1">Corte - R$ 0,00</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="data-agendamento">Data</label>
+                    <input type="date" id="data-agendamento" name="data" class="input" required>
+                </div>
+
+                <div class="campo">
+                    <label for="horario">Horário</label>
+                    <input type="time" id="horario" name="horario" class="input" required>
+                </div>
+
+                <div class="campo campo-largo">
+                    <label for="observacoes">Observações (opcional)</label>
+                    <textarea id="observacoes" name="observacoes" class="input" rows="3"></textarea>
+                </div>
+
+                <div class="form-botoes">
+                    <button type="submit" class="btn btn-destaque">Agendar</button>
+                    <button type="reset" class="btn btn-secundario">Limpar</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ===================== PARTE 4: CLIENTES ===================== -->
+        <section id="clientes" class="secao secao-clientes">
+            <div class="secao-cabecalho">
+                <h2 class="titulo-secao">Clientes</h2>
+
+                <!-- Busca (extra) -->
+                <form action="" method="GET" class="form-busca">
+                    <input type="search" name="busca_cliente" class="input" placeholder="Buscar por nome ou telefone">
+                    <button type="submit" class="btn btn-secundario">Buscar</button>
+                </form>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela tabela-clientes">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Telefone</th>
+                            <th>E-mail</th>
+                            <th>Última visita</th>
+                            <th>Total de visitas</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Exemplo de linha: repita com o for do Jinja -->
+                        <tr class="linha-cliente">
+                            <td>Nome do cliente</td>
+                            <td>(00) 00000-0000</td>
+                            <td>email@exemplo.com</td>
+                            <td>00/00/0000</td>
+                            <td>0</td>
+                            <td class="col-acoes">
+                                <a href="#" class="btn btn-pequeno btn-historico">Ver histórico</a>
+                                <a href="#" class="btn btn-pequeno btn-editar">Editar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="mensagem-vazia">Nenhum cliente cadastrado.</p>
+        </section>
+
+        <!-- ===================== PARTE 4: SERVIÇOS ===================== -->
+        <section id="servicos" class="secao secao-servicos">
+            <div class="secao-cabecalho">
+                <h2 class="titulo-secao">Serviços</h2>
+                <a href="#" class="btn btn-destaque">+ Novo Serviço</a>
+            </div>
+
+            <div class="tabela-container">
+                <table class="tabela tabela-servicos">
+                    <thead>
+                        <tr>
+                            <th>Serviço</th>
+                            <th>Descrição</th>
+                            <th>Duração</th>
+                            <th>Preço</th>
+                            <th>Ativo</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Exemplo de linha: repita com o for do Jinja -->
+                        <tr class="linha-servico">
+                            <td>Corte</td>
+                            <td>Corte masculino tradicional</td>
+                            <td>30 min</td>
+                            <td>R$ 0,00</td>
+                            <td><span class="status status-ativo">Sim</span></td>
+                            <td class="col-acoes">
+                                <a href="#" class="btn btn-pequeno btn-editar">Editar preço</a>
+                                <a href="#" class="btn btn-pequeno btn-desativar">Desativar</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p class="mensagem-vazia">Nenhum serviço cadastrado.</p>
+        </section>
+
+    </main>
+
+    <footer class="rodape">
+        <p>&copy; Barbearia Morais - Painel Administrativo</p>
+    </footer>
+
+    <!-- Depois: <script src="{{ url_for('static', filename='js/admin.js') }}"></script> -->
+</body>
+</html>
