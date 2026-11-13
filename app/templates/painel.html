@@ -1,13 +1,7 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel Administrativo - Barbearia Morais</title>
-    <!-- <link rel="stylesheet" href="{{ url_for('static', filename='css/painel.css') }}"> -->
-    <link rel="stylesheet" href="../static/css/painel.css">
-</head>
-<body class="admin">
+{% extends "base_painel.html" %}
+
+{% block content %}
+<div class="admin">
 
     <!-- ===================== CABEÇALHO / MENU ===================== -->
     <header class="topo">
@@ -32,7 +26,7 @@
         </div>
     </header>
 
-    <main class="conteudo">
+    <div class="conteudo">
 
         <!-- ===================== PARTE 1: COCKPIT ===================== -->
         <section id="visao-geral" class="secao secao-cockpit">
@@ -137,12 +131,14 @@
             <form action="" method="POST" class="formulario form-agendamento-balcao">
                 <div class="campo">
                     <label for="nome-cliente">Nome do cliente</label>
-                    <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva" required>
+                    <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva"
+                        required>
                 </div>
 
                 <div class="campo">
                     <label for="telefone-cliente">Telefone</label>
-                    <input type="tel" id="telefone-cliente" name="telefone_cliente" class="input" placeholder="(00) 00000-0000" required>
+                    <input type="tel" id="telefone-cliente" name="telefone_cliente" class="input"
+                        placeholder="(00) 00000-0000" required>
                 </div>
 
                 <div class="campo">
@@ -259,12 +255,8 @@
             <p class="mensagem-vazia">Nenhum serviço cadastrado.</p>
         </section>
 
-    </main>
+    </div>
 
-    <footer class="rodape">
-        <p>&copy; Barbearia Morais - Painel Administrativo</p>
-    </footer>
+</div>
 
-    <!-- Depois: <script src="{{ url_for('static', filename='js/admin.js') }}"></script> -->
-</body>
-</html>
+{% endblock %}

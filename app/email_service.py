@@ -3,6 +3,7 @@ import os
 
 
 def enviar_email(destinatario, codigo):
+    print(f'Enviado para: {destinatario}')
     try:
         resend.api_key = os.getenv('RESEND_API_KEY')
 

@@ -58,10 +58,12 @@ def google_login():
             resultado = db.executar_query(sql_guardar_dados, valores)
             session['usuario_id'] = resultado
             session['usuario_nome'] = nome
+            session['whatsapp'] = ''
             return redirect('/dashboard')
         else:
             session['usuario_id'] = usuario[0]['id']
             session['usuario_nome'] = usuario[0]['nome']
+            session['whatsapp'] = usuario[0]['whatsapp']
             return redirect('/dashboard')
 
     except Exception as erro:
@@ -79,16 +81,16 @@ def pagina_inicial():
                 return jsonify({'erro': 'Faltam dados obrigatórios'}), 400
 
             verifica_email = 'SELECT * FROM usuarios WHERE email = %s'
-            email_nao_cadastrado = db.obter_dados(
+            resultado = db.obter_dados(
                 verifica_email, (dados_login['email'],))
 
-            if not email_nao_cadastrado:
+            if not resultado:
                 return jsonify({'erro': 'Email não cadastrado!'})
 
             senha_bytes = dados_login['senha'].encode('utf-8')
-            senha_hash_banco = email_nao_cadastrado[0]['senha']
+            senha_hash_banco = resultado[0]['senha']
             
-            if email_nao_cadastrado[0]['senha'] == 'GOOGLE_AUTH':
+            if resultado[0]['senha'] == 'GOOGLE_AUTH':
                 return jsonify({'erro': 'Esta conta foi criada com o Google. Faça login com o Google,'
                 ' ou crie uma nova senha!'}), 401
             
@@ -99,8 +101,9 @@ def pagina_inicial():
             if not senha_correta:
                 return jsonify({'erro': 'Senha incorreta!'}), 401
             else:
-                session['usuario_id'] = email_nao_cadastrado[0]['id']
-                session['usuario_nome'] = email_nao_cadastrado[0]['nome']
+                session['usuario_id'] = resultado[0]['id']
+                session['usuario_nome'] = resultado[0]['nome']
+                session['whatsapp'] = resultado[0]['whatsapp']
                 return jsonify({'mensagem': 'Login realizado com sucesso!'}), 200
 
         except Exception as erro:
@@ -121,12 +124,10 @@ def pagina_cadastro():
                 return jsonify({'erro': 'Faltam campos obrigatórios'}), 400
 
             sql_verifica_email = 'SELECT * FROM usuarios WHERE email = %s'
-            email_ja_existe = db.obter_dados(
-                sql_verifica_email, (dados_para_cadastro['email'],))
+            email_ja_existe = db.obter_dados(sql_verifica_email, (dados_para_cadastro['email'],))
 
             sql_verificar_whatsapp = 'SELECT * FROM usuarios WHERE whatsapp = %s'
-            whatsapp_ja_existe = db.obter_dados(
-                sql_verificar_whatsapp, (dados_para_cadastro['whatsapp'],))
+            whatsapp_ja_existe = db.obter_dados(sql_verificar_whatsapp, (dados_para_cadastro['whatsapp'],))
 
             if email_ja_existe:
                 return jsonify({'erro': 'Email já cadastrado!'}), 401
@@ -141,6 +142,7 @@ def pagina_cadastro():
             INSERT INTO usuarios (nome, email, senha, whatsapp)
             VALUES (%s, %s, %s, %s)
             """
+            
             valores = (
                 dados_para_cadastro['nome'],
                 dados_para_cadastro['email'],
@@ -165,6 +167,7 @@ def pagina_cadastro():
 """ ROTA PARA VALIDAR EMAIL PARA RECEBER O CÓDIGO DE RECUPERAÇÃO DE SENHA """
 @main_routes.route('/recuperacao-de-senha', methods=['GET', 'POST'])
 def pagina_recuperar_senha():
+    session.clear()
     if request.method == 'POST':
         try:
             dados_recebidos = request.get_json()
@@ -177,7 +180,7 @@ def pagina_recuperar_senha():
                 verifica_email, (dados_recebidos['email'],))
 
             if not email_nao_cadastrado:
-                return jsonify({'erro': 'Email não cadastrado'})
+                return jsonify({'erro': 'Email não cadastrado'}), 404
             else:
                 codigo = str(random.randint(100000, 999999))
                 expiracao = datetime.now() + timedelta(minutes=10)

@@ -30,11 +30,12 @@
     <section class="secao-dados-cliente">
         <h2>Seus Dados</h2>
 
-        <label for="cliente-nome">Nome</label>
-        <input type="text" name="cliente-nome" id="cliente-nome" placeholder="Seu nome">
+        <label for="cliente-nome"> Nome </label>
+        <input type="text" name="cliente-nome" id="cliente-nome" value="{{ session.get('usuario_nome') }}" placeholder="Seu nome">
+        
 
         <label for="cliente-telefone">Telefone</label>
-        <input type="tel" name="cliente-telefone" id="cliente-telefone" placeholder="61999999999">
+        <input type="tel" name="cliente-telefone" id="cliente-telefone" value="{{ session.get('whatsapp') }}" placeholder="61999999999">
 
     </section>
 
