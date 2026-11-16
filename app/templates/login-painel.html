@@ -1,21 +1,65 @@
-{% extend "base_painel.html" %}
+{% extends "base_painel.html" %}
 
 {% block content %}
 
 <div class="logo">
     <img src="{{ url_for('static', filename='assets/logo.inicial.webp') }}" alt="logo" loading="lazy">
 </div>
+<h1 class="titulo-principal">BarberBook</h1>
+<section>
+    <div class="div-section">
+        <form action="">
+            <label for="email-login" class="label">Email</label>
+            <div class="logar">
+                <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
+                    loading="lazy">
+                <img src="/app/static/assets/email.svg" alt="email" class="icone">
+                <input type="email" name="email-login" id="email-login-adm" placeholder="exemplo@exemplo.com"
+                    autocomplete="email" required>
+            </div>
+            <label for="password-login" class="label">Senha</label>
+            <div class="logar">
+                <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="senha-login" class="icone"
+                    loading="lazy">
+                <img src="/app/static/assets/password.svg" alt="password" class="icone">
+                <input type="password" name="password-login" id="password-adm" placeholder="**********"
+                    autocomplete="current-password" required>
+                <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login">
+                    <img src="{{ url_for('static', filename='assets/olho-fechado.svg') }}" alt="mostrar senha"
+                        id="icone-olho-login" class="icone" loading="lazy">
+                    <img src="/app/static/assets/olho-fechado.svg" alt="olho fechado" class="icone">
+                </button>
+            </div>
+            <div class="regras-senha">
+                <ul>
+                    <h3>A senha deve conter</h3>
+                    <li>Mínimo 8 caracteres</li>
+                    <li>1 letra maiúscula</li>
+                    <li>1 letra minúscula</li>
+                    <li>1 caracter númerico</li>
+                    <li>1 caracter especial</li>
+                </ul>
+            </div>
+            <div id="retorno-adm" class="erro">
 
+            </div>
+            <div id="login-google">
+                <a class="sparkle-button" href="/login/google">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
+                        alt="Google Logo">
+                    Entrar com Google</a>
+            </div>
 
+            <div class="botao-login">
+                <button id="btn-login-adm" type="submit">Login</button>
+            </div>
 
+        </form>
+    </div>
+</section>
 
+{% endblock %}
 
-
-
-
-
-
-
-
-
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/painel.js') }}" defer></script>
 {% endblock %}

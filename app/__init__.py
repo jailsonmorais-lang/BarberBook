@@ -25,8 +25,11 @@ def create_app():
     app.secret_key = os.getenv('SECRET_KEY')
 
     # Importa as rotas (Isso evita erros de importação circular)
-    from .routes import main_routes
-    app.register_blueprint(main_routes)
+    from .routes import cliente_routes
+    from .painel_service import adm_routes
+
+    app.register_blueprint(cliente_routes)
+    app.register_blueprint(adm_routes)
 
     from app.routes import google_blueprint
     app.register_blueprint(google_blueprint, url_prefix='/login')

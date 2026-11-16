@@ -1,1 +1,1 @@
-web: python -m gunicorn main:app
+web: python -m gunicorn cliente:app

@@ -14,7 +14,13 @@ if (btnLogin) {
         } else if (senha.value.length < 8) {
             mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos 8 caracteres')
         } else if (!/[A-Z]/.test(senha.value)) {
-            mostrarMensagem(respostaLogin, 'Senha deve conter pelo menos uma letra maiúscula')
+            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos uma letra maiúscula');
+        } else if (!/[a-z]/.test(senha.value)) {
+            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos uma letra minúscula');
+        } else if (!/\d/.test(senha.value)) {
+            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos um caracter numérico');
+        } else if (!/[^A-Za-z0-9]/.test(senha.value)) {
+            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos um caracter especial');
         } else {
             const dadosParaLogin = {
                 email: email.value,

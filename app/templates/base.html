@@ -14,7 +14,7 @@
 <body>
     <main>
         <div class="container">
-            {% if request.endpoint in ['main.pagina_dashboard', 'main.meus_agendamentos'] %}
+            {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
                 {% include 'navbar_dashboard.html' %}
             {% endif %}
 
@@ -22,7 +22,7 @@
 
             {% endblock %}
 
-            {% if request.endpoint in ['main.pagina_dashboard', 'main.meus_agendamentos'] %}
+            {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
                 {% include 'footer.html' %}
             {% endif %}
 
@@ -32,12 +32,13 @@
     <script src="{{ url_for('static', filename='js/components/utils.js') }}" defer></script>
 
 
-    {% if request.endpoint in ['main.pagina_dashboard', 'main.meus_agendamentos'] %}
+    {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
     <script src="{{ url_for('static', filename='js/components/navbar.js') }}"></script>
     {% endif %}
 
 
-    {% block scripts %} {% endblock %}
+    {% block scripts %} 
+    {% endblock %}
 
 </body>
 

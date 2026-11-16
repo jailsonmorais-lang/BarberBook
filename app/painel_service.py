@@ -1,18 +1,18 @@
-from flask import Blueprint, abort, render_template, request, jsonify, session, redirect
+from flask import Blueprint, abort, render_template, request, jsonify, session, redirect, url_for
 from app.models import db
 import bcrypt
 
-main_routes = Blueprint('main', __name__)
+adm_routes = Blueprint('adm', __name__)
 
 
-@main_routes.route('/login-painel', methods=['GET'])
+@adm_routes.route('/login-adm')
 def login_painel_pagina():
     session.clear()
 
     return render_template('/login-painel.html')
 
 
-@main_routes.route('/login-painel', methods=['POST'])
+@adm_routes.route('/login-painel', methods=['POST'])
 def login_painel():
     try:
         # 1) Receber os dados.
@@ -58,3 +58,18 @@ def login_painel():
     except Exception as erro:
         print('Erro em /login-painel:', erro)
         return jsonify({'erro': 'Erro interno do servidor'}), 500
+
+@adm_routes.route('/painel')
+def painel_dashboard():
+    usuario_id = session.get('usuario_id')
+    print(f'Identificador de quem esta logado {usuario_id}')
+    if not usuario_id:
+        return redirect(url_for('adm.login_painel_pagina'))
+
+    consulta = "SELECT tipo FROM usuarios WHERE id = %s"
+    resultado = db.obter_dados(consulta, (usuario_id,))
+
+    if resultado == [] or resultado[0]['tipo'] != 'dono':
+        abort(403)
+    else:
+        return render_template('painel.html')

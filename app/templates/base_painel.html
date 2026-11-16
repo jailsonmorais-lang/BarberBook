@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,13 +9,21 @@
     <link rel="stylesheet" href="{{ url_for('static', filename='css/painel.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
+
 <body>
     <main class="painel-container">
-        {% block content %}
-        
-        {% endblock %}
-    </main>
+        <div class="container">
+            {% block content %}
 
-    {% block scripts %}{% endblock %}
+            {% endblock %}
+        </div>
+    </main>
+    
+    <script src="{{ url_for('static', filename='js/components/utils.js') }}" defer></script>
+
+    {% block scripts %}
+    <script src="{{ url_for('static', filename='js/painel.js') }}" defer></script>
+    {% endblock %}
 </body>
+
 </html>

@@ -12,7 +12,7 @@ from flask_dance.consumer import oauth_authorized
 import os
 
 # criamos um "Mapa de Rotas" (Bluerprint)
-main_routes = Blueprint('main', __name__)
+cliente_routes = Blueprint('cliente', __name__)
 
 google_blueprint = make_google_blueprint(
     client_id=os.getenv('GOOGLE_CLIENT_ID'),
@@ -20,15 +20,15 @@ google_blueprint = make_google_blueprint(
     scope=['https://www.googleapis.com/auth/userinfo.email',
            'https://www.googleapis.com/auth/userinfo.profile',
            'openid'],
-    redirect_to='main.google_login'
+    redirect_to='cliente.google_login'
 )
 
-@main_routes.route('/logout')
+@cliente_routes.route('/logout')
 def logout():
     session.clear()
     return redirect('/')
 
-@main_routes.route('/google/sucesso')
+@cliente_routes.route('/google/sucesso')
 def google_login():
     try:
         if not google.authorized:
@@ -70,7 +70,7 @@ def google_login():
         return jsonify({'erro': str(erro)}), 500
 
 
-@main_routes.route('/', methods=['GET', 'POST'])
+@cliente_routes.route('/', methods=['GET', 'POST'])
 def pagina_inicial():
     if request.method == 'POST':
         try:
@@ -113,7 +113,7 @@ def pagina_inicial():
 
 
 """ ROTA PARA CADASTRO """
-@main_routes.route('/cadastro', methods=['GET', 'POST'])
+@cliente_routes.route('/cadastro', methods=['GET', 'POST'])
 def pagina_cadastro():
     if request.method == 'POST':
         try:
@@ -165,7 +165,7 @@ def pagina_cadastro():
 
 
 """ ROTA PARA VALIDAR EMAIL PARA RECEBER O CÓDIGO DE RECUPERAÇÃO DE SENHA """
-@main_routes.route('/recuperacao-de-senha', methods=['GET', 'POST'])
+@cliente_routes.route('/recuperacao-de-senha', methods=['GET', 'POST'])
 def pagina_recuperar_senha():
     session.clear()
     if request.method == 'POST':
@@ -204,7 +204,7 @@ def pagina_recuperar_senha():
 
 
 """ ROTA PARA VALIDAR CÓDIGO DE RECUPERAÇÃO DE SENHA """
-@main_routes.route('/validar-codigo', methods=['GET', 'POST'])
+@cliente_routes.route('/validar-codigo', methods=['GET', 'POST'])
 def validar_codigo():
     try:
         email = session.get('email_recuperacao')
@@ -236,7 +236,7 @@ def validar_codigo():
 
 
 """ ROTA PARA CRIAR NOVA SENHA """
-@main_routes.route('/criar-senha', methods=['GET', 'POST'])
+@cliente_routes.route('/criar-senha', methods=['GET', 'POST'])
 def pagina_criar_senha():
     if request.method == 'POST':
         try:
@@ -265,12 +265,12 @@ def pagina_criar_senha():
         return render_template('criar-senha.html')
 
 
-@main_routes.route('/dashboard')
+@cliente_routes.route('/dashboard')
 def pagina_dashboard():
     return render_template('dashboard.html')
 
 
-@main_routes.route('/agendamentos', methods=['GET', 'POST'])
+@cliente_routes.route('/agendamentos', methods=['GET', 'POST'])
 def pagina_agendamentos():
     if request.method == 'POST':
         try:
@@ -338,7 +338,7 @@ def pagina_agendamentos():
         return render_template('agendamentos.html')
 
 
-@main_routes.route('/consulta-horarios', methods=['GET'])
+@cliente_routes.route('/consulta-horarios', methods=['GET'])
 def consultar_horarios():
     try:
         barbeiro = request.args.get('barbeiro')
@@ -357,7 +357,7 @@ def consultar_horarios():
         return jsonify({'erro': str(erro)})
     
 
-@main_routes.route('/confirmacao', methods=['GET'])
+@cliente_routes.route('/confirmacao', methods=['GET'])
 def confirmacao():
     try:
         agendamento_id = request.args.get('id')
@@ -372,7 +372,7 @@ def confirmacao():
     except Exception as erro:
         return jsonify({'erro': str(erro)})
 
-@main_routes.route('/meus-agendamentos', methods=['GET'])
+@cliente_routes.route('/meus-agendamentos', methods=['GET'])
 def meus_agendamentos():
     try:
         id_usuario = session.get('usuario_id')
@@ -424,7 +424,7 @@ def meus_agendamentos():
     except Exception as erro:
         return jsonify({'erro': str(erro)})
 
-@main_routes.route('/cancelar-agendamento', methods=['POST'])
+@cliente_routes.route('/cancelar-agendamento', methods=['POST'])
 def cancelar_agendamento():
     try:
         PRAZO_CANCELAMENTO = timedelta(minutes=0)
@@ -462,18 +462,18 @@ def cancelar_agendamento():
     except Exception as erro:
         return jsonify({'erro': str(erro)}), 500
 
-@main_routes.route('/footer')
+@cliente_routes.route('/footer')
 def pagina_footer():
     return render_template('footer.html')
 
 
 ''' ROTAS ADMINISTRATIVAS '''
-@main_routes.route('/painel', methods=['GET'])
-def painel():
-    return render_template('painel.html',
-                           user={'nome': 'Jheison'},
-                           total_agendamentos=10,
-                           total_usuarios=50,
-                           novos_usuarios=20,
-                           total_cancelamentos=5
-                           )
+# @cliente_routes.route('/painel', methods=['GET'])
+# def painel():
+#     return render_template('painel.html',
+#                            user={'nome': 'Jheison'},
+#                            total_agendamentos=10,
+#                            total_usuarios=50,
+#                            novos_usuarios=20,
+#                            total_cancelamentos=5
+#                            )
