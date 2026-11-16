@@ -1,29 +1,30 @@
+{% set mostrar_navegacao = request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Barbershop</title>
+    <title>{% block title %}Barbershop{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon/tesoura.png') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
-
+    {% block head %}{% endblock %}
 </head>
 
 <body>
     <main>
         <div class="container">
-            {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
-                {% include 'navbar_dashboard.html' %}
+            {% if mostrar_navegacao %}
+                {% include 'clientes/navbar_dashboard.html' %}
             {% endif %}
 
             {% block content %}
 
             {% endblock %}
 
-            {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
-                {% include 'footer.html' %}
+            {% if mostrar_navegacao %}
+                {% include 'clientes/footer.html' %}
             {% endif %}
 
         </div>
@@ -31,13 +32,11 @@
 
     <script src="{{ url_for('static', filename='js/components/utils.js') }}" defer></script>
 
-
-    {% if request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
-    <script src="{{ url_for('static', filename='js/components/navbar.js') }}"></script>
+    {% if mostrar_navegacao %}
+    <script src="{{ url_for('static', filename='js/components/navbar.js') }}" defer></script>
     {% endif %}
 
-
-    {% block scripts %} 
+    {% block scripts %}
     {% endblock %}
 
 </body>

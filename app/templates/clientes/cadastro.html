@@ -1,4 +1,6 @@
-{% extends "base.html" %}
+{% extends "clientes/base.html" %}
+
+{% block title %}Cadastro{% endblock %}
 
 {% block content %}
 <div class="logo">
@@ -61,7 +63,7 @@
                     <input type="tel" name="whatsapp" id="whatsapp" placeholder="61999999999">
                 </div>
                 <div id="logarSe">
-                    <p>Já tem conta? <a href="{{ url_for('main.pagina_inicial') }}">Entrar</a></p>
+                    <p>Já tem conta? <a href="{{ url_for('cliente.pagina_inicial') }}">Entrar</a></p>
                 </div>
                 <div id="erro-cadastro" class="erro">
 
@@ -79,5 +81,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/auth/cadastro.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/clientes/cadastro.js') }}" defer></script>
 {% endblock %}

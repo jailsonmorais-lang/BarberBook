@@ -9,7 +9,7 @@ adm_routes = Blueprint('adm', __name__)
 def login_painel_pagina():
     session.clear()
 
-    return render_template('/login-painel.html')
+    return render_template('login-painel.html')
 
 
 @adm_routes.route('/login-painel', methods=['POST'])

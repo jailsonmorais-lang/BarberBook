@@ -109,7 +109,7 @@ def pagina_inicial():
         except Exception as erro:
             return jsonify({'erro': str(erro)}), 500
     else:
-        return render_template('login.html')
+        return render_template('clientes/login.html')
 
 
 """ ROTA PARA CADASTRO """
@@ -161,7 +161,7 @@ def pagina_cadastro():
         except Exception as erro:
             return jsonify({'erro': str(erro)}), 500
     else:
-        return render_template('cadastro.html')
+        return render_template('clientes/cadastro.html')
 
 
 """ ROTA PARA VALIDAR EMAIL PARA RECEBER O CÓDIGO DE RECUPERAÇÃO DE SENHA """
@@ -200,7 +200,7 @@ def pagina_recuperar_senha():
                     return jsonify({'erro': 'Erro ao salvar o código'}), 500
         except Exception as erro:
             return jsonify({'erro': str(erro)}), 500
-    return render_template('recuperacao-de-senha.html')
+    return render_template('clientes/recuperacao-de-senha.html')
 
 
 """ ROTA PARA VALIDAR CÓDIGO DE RECUPERAÇÃO DE SENHA """
@@ -262,12 +262,12 @@ def pagina_criar_senha():
         except Exception as erro:
             return jsonify({'erro': str(erro)})
     else:
-        return render_template('criar-senha.html')
+        return render_template('clientes/criar-senha.html')
 
 
 @cliente_routes.route('/dashboard')
 def pagina_dashboard():
-    return render_template('dashboard.html')
+    return render_template('clientes/dashboard.html')
 
 
 @cliente_routes.route('/agendamentos', methods=['GET', 'POST'])
@@ -335,7 +335,7 @@ def pagina_agendamentos():
         except Exception as erro:
             return jsonify({'erro': str(erro)}), 500
     else:
-        return render_template('agendamentos.html')
+        return render_template('clientes/agendamentos.html')
 
 
 @cliente_routes.route('/consulta-horarios', methods=['GET'])
@@ -368,7 +368,7 @@ def confirmacao():
         if not resultado:
             return redirect('/meus-agendamentos')
             
-        return render_template('confirmacao.html', agendamento = resultado[0])
+        return render_template('clientes/confirmacao.html', agendamento = resultado[0])
     except Exception as erro:
         return jsonify({'erro': str(erro)})
 
@@ -419,7 +419,7 @@ def meus_agendamentos():
                 tempo_formatado = f'{minutos:02d}min'
             ag['tempo_formatado'] = tempo_formatado
 
-        return render_template('meus-agendamentos.html', agendamento = resultado)
+        return render_template('clientes/meus-agendamentos.html', agendamento = resultado)
 
     except Exception as erro:
         return jsonify({'erro': str(erro)})
@@ -464,7 +464,7 @@ def cancelar_agendamento():
 
 @cliente_routes.route('/footer')
 def pagina_footer():
-    return render_template('footer.html')
+    return render_template('clientes/footer.html')
 
 
 ''' ROTAS ADMINISTRATIVAS '''

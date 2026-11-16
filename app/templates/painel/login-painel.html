@@ -8,21 +8,21 @@
 <h1 class="titulo-principal">BarberBook</h1>
 <section>
     <div class="div-section">
-        <form action="">
-            <label for="email-login" class="label">Email</label>
+        <form action="" method="post">
+            <label for="email-login-adm" class="label">Email</label>
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
                     loading="lazy">
                 <img src="/app/static/assets/email.svg" alt="email" class="icone">
-                <input type="email" name="email-login" id="email-login-adm" placeholder="exemplo@exemplo.com"
+                <input type="email" name="email-login-adm" id="email-login-adm" placeholder="exemplo@exemplo.com"
                     autocomplete="email" required>
             </div>
-            <label for="password-login" class="label">Senha</label>
+            <label for="password-adm" class="label">Senha</label>
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="senha-login" class="icone"
                     loading="lazy">
                 <img src="/app/static/assets/password.svg" alt="password" class="icone">
-                <input type="password" name="password-login" id="password-adm" placeholder="**********"
+                <input type="password" name="password-adm" id="password-adm" placeholder="**********"
                     autocomplete="current-password" required>
                 <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login">
                     <img src="{{ url_for('static', filename='assets/olho-fechado.svg') }}" alt="mostrar senha"
@@ -43,12 +43,6 @@
             <div id="retorno-adm" class="erro">
 
             </div>
-            <div id="login-google">
-                <a class="sparkle-button" href="/login/google">
-                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
-                        alt="Google Logo">
-                    Entrar com Google</a>
-            </div>
 
             <div class="botao-login">
                 <button id="btn-login-adm" type="submit">Login</button>
@@ -60,6 +54,3 @@
 
 {% endblock %}
 
-{% block scripts %}
-<script src="{{ url_for('static', filename='js/painel.js') }}" defer></script>
-{% endblock %}

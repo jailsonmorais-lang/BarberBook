@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "clientes/base.html" %}
 
 {% block content %}
 <div class="logo">
@@ -65,5 +65,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/auth/login.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/clientes/login.js') }}" defer></script>
 {% endblock %}

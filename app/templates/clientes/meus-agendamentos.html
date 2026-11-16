@@ -1,4 +1,6 @@
-{% extends "base.html" %}
+{% extends "clientes/base.html" %}
+
+{% block title %}Meus agendamentos{% endblock %}
 
 {% block content %}
 <div id="meus-agendamentos-container">
@@ -73,5 +75,5 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="{{  url_for('static', filename='js/auth/meus-agendamentos.js')  }}" defer></script>
+    <script src="{{  url_for('static', filename='js/clientes/meus-agendamentos.js')  }}" defer></script>
 {% endblock %}
