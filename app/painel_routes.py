@@ -9,7 +9,7 @@ adm_routes = Blueprint('adm', __name__)
 def login_painel_pagina():
     session.clear()
 
-    return render_template('login-painel.html')
+    return render_template('painel/login-painel.html')
 
 
 @adm_routes.route('/login-painel', methods=['POST'])
@@ -18,7 +18,7 @@ def login_painel():
         # 1) Receber os dados.
         dados_recebidos = request.get_json(silent=True) or {}
         email = dados_recebidos.get('email')
-        senha = dados_recebidos.get('senha') 
+        senha = dados_recebidos.get('senha')
 
         # 2) Os campos vieram preenchidos e são texto?
         if (not isinstance(email, str) or not isinstance(senha, str) or not email or not senha):
@@ -31,14 +31,15 @@ def login_painel():
         # 4) Achou alguém? Isso vem ANTES de ler a senha.
         if not resultado:
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
-        
+
         # 5) Agora é seguro pegar a primeira (e única) linha.
         usuario = resultado[0]
 
         # 6) A senha digitada bate com o hash do banco?
         senha_bytes = dados_recebidos['senha'].encode('utf-8')
         senha_hash_banco = resultado[0]['senha']
-        senha_correta = bcrypt.checkpw(senha_bytes, senha_hash_banco.encode('utf-8'))
+        senha_correta = bcrypt.checkpw(
+            senha_bytes, senha_hash_banco.encode('utf-8'))
 
         if not senha_correta:
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
@@ -51,13 +52,14 @@ def login_painel():
         session.clear()
         session['usuario_id'] = usuario['id']
 
-         # 9) Responder sucesso. O JavaScript redireciona para /painel.
+        # 9) Responder sucesso. O JavaScript redireciona para /painel.
         return jsonify({'ok': True}), 200
 
     # Mostra o erro no terminal e responde 500
     except Exception as erro:
         print('Erro em /login-painel:', erro)
         return jsonify({'erro': 'Erro interno do servidor'}), 500
+
 
 @adm_routes.route('/painel')
 def painel_dashboard():
@@ -72,4 +74,34 @@ def painel_dashboard():
     if resultado == [] or resultado[0]['tipo'] != 'dono':
         abort(403)
     else:
-        return render_template('painel.html')
+        agendamentos = [
+            {
+                'id': 101,
+                'horario': '09:00',
+                'cliente_nome': 'Carlos Eduardo',
+                'cliente_telefone': '(61) 9999-1111',
+                'servico_nome': 'Corte Degradê',
+                'duracao': 40,
+                'valor': 35.00,
+                'status': 'Agendado'
+            },
+            {
+                'id': 102,
+                'horario': '09:00',
+                'cliente_nome': 'Carlos Eduardo',
+                'cliente_telefone': '(61) 9999-1111',
+                'servico_nome': 'Corte Degradê',
+                'duracao': 40,
+                'valor': 35.00,
+                'status': 'Cancelado'
+            }]
+        return render_template('painel/painel.html',
+                               agendamentos=agendamentos)
+@adm_routes.route('/logout-adm')
+def logout():
+    session.clear()
+    return redirect('/login-adm')
+
+@adm_routes.route('/adm-cancelar-agendamento')
+def cancelar_agendamento():
+    pass

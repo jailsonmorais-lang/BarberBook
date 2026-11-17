@@ -1,4 +1,4 @@
-{% extends "base_painel.html" %}
+{% extends "painel/base_painel.html" %}
 
 {% block content %}
 <div class="admin">
@@ -21,8 +21,9 @@
         </nav>
 
         <div class="topo-usuario">
+            </div>
             <span class="usuario-nome">Olá, Barbeiro</span>
-            <a href="#" class="btn btn-sair">Sair</a>
+            <button type="button" class="btn btn-sair">Sair</button>
         </div>
     </header>
 
@@ -97,22 +98,24 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <!-- Exemplo de linha: repita com o for do Jinja -->
-                        <tr class="linha-agendamento">
-                            <td class="col-horario">09:00</td>
-                            <td class="col-cliente">Cliente X</td>
-                            <td class="col-telefone">(00) 00000-0000</td>
-                            <td class="col-servico">Corte</td>
-                            <td class="col-duracao">30 min</td>
-                            <td class="col-valor">R$ 0,00</td>
+                        <!-- Exemplo de linha: repete com o for do Jinja -->
+                        {% for ag in agendamentos %}
+                        <tr class="linha-agendamento" data-id="{{ ag.id }}">
+                            <td class="col-horario">{{ ag.horario }}</td>
+                            <td class="col-cliente">{{ ag.cliente_nome }}</td>
+                            <td class="col-telefone">{{ ag.cliente_telefone }}</td>
+                            <td class="col-servico">{{ ag.servico_nome }}</td>
+                            <td class="col-duracao">{{ ag.duracao }}</td>
+                            <td class="col-valor">{{ "%.2f"|format(ag.valor) }}</td>
                             <td class="col-status">
-                                <span class="status status-agendado">Agendado</span>
+                                <span class="status status-agendado">{{ ag.status }}</span>
                             </td>
                             <td class="col-acoes">
                                 <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
-                                <button type="button" class="btn btn-pequeno btn-cancelar">Cancelar</button>
+                                <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar">Cancelar</button>
                             </td>
                         </tr>
+                        {% endfor %}
                     </tbody>
                 </table>
             </div>
@@ -128,11 +131,19 @@
                 <button type="button" class="btn btn-destaque" id="btn-novo-agendamento">+ Novo Agendamento</button>
             </div>
 
-            <form action="" method="POST" class="formulario form-agendamento-balcao">
+            <form action="" method="POST" id="form-balcao" class="formulario form-agendamento-balcao escondido">
                 <div class="campo">
                     <label for="nome-cliente">Nome do cliente</label>
                     <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva"
                         required>
+                </div>
+
+                <div class="campo">
+                    <label for="nome-barbeiro">Barbeiro</label>
+                    <select name="barbeiro_id" id="barbeiro" class="input" required>
+                        <option value="">Selecione o barbeiro</option>
+                        <option value="carlos">Carlos</option>
+                    </select>
                 </div>
 
                 <div class="campo">
@@ -259,4 +270,8 @@
 
 </div>
 
+{% endblock %}
+
+{% block scripts %}
+    <script src="{{ url_for('static', filename='js/painel/painel-adm.js') }}" defer></script>
 {% endblock %}

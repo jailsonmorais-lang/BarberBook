@@ -196,7 +196,9 @@ if (document.getElementById('corte-nome')) {
                     } else {
                         mostrarMensagem(respostaAgendamento, dado.mensagem)
                         console.log('Resposta do Backend:', dado.id);
-                        window.location = `/confirmacao?id=${dado.id}`
+                        setTimeout(() => {
+                            window.location = `/confirmacao?id=${dado.id}`
+                        }, 2000)
                     }
                 })
                 .catch(error => {

@@ -20,7 +20,7 @@ if (botoes.length > 0) {
             const card = btn.closest('.card-agendamento')
             const cancelamento = card.querySelector('.cancelamento')
             btn.disabled = true
-            
+
             // 4. Envia para o Flask via fetch
             fetch('/cancelar-agendamento', {
                 method: 'POST',
