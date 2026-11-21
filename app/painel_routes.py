@@ -133,10 +133,29 @@ def painel_dashboard():
     FROM agendamentos
     WHERE DATE(data_hora) = %s
     AND data_hora >= %s
-    AND status NOT IN ('cancelado', 'concluido')
+    AND status NOT IN ('cancelado', 'concluido', 'atendimento')
     ORDER BY data_hora
     '''
     buscar_proximos_clientes = db.obter_dados(proximo_cliente, (hoje, hoje,))
+
+    lista_clientes = '''
+    SELECT
+        usuarios.nome,
+        usuarios.email,
+        usuarios.whatsapp,
+        COUNT(agendamentos.id) AS total_agendamentos,
+        COALESCE(MAX(agendamentos.data_hora), 'Sem agendamentos') AS ultima_visita
+    FROM usuarios
+    LEFT JOIN agendamentos
+        ON usuarios.id = agendamentos.usuario_id
+        AND agendamentos.status = 'concluido'
+    GROUP BY
+        usuarios.id,
+        usuarios.nome,
+        usuarios.email,
+        usuarios.whatsapp
+    '''
+    buscar_dados_clientes = db.obter_dados(lista_clientes,)
 
     return render_template('painel/painel.html',
                            agendamentos=resultado,
@@ -145,6 +164,7 @@ def painel_dashboard():
                            total_cancelados=total_cancelados,
                            faturamento_previsto=total_previsto,
                            proximo_cliente=buscar_proximos_clientes,
+                           usuarios=buscar_dados_clientes,
                            data_hoje=data_atual
                            )
 

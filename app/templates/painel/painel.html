@@ -56,7 +56,7 @@
             </div>
 
             <div class="card card-faturamento">
-                <h3 class="card-titulo">Faturamento previsto</h3>
+                <h3 class="card-titulo">Faturamento previsto do dia</h3>
                 <p class="card-numero"> {{ "R$ %.2f"|format (faturamento_previsto) }}</p>
             </div>
 
@@ -64,7 +64,7 @@
                 <h3 class="card-titulo">Próximo cliente</h3>
                 {% for cliente in proximo_cliente %}
                 <p class="card-texto">
-                    <span class="proximo-horario">{{ cliente.data_hora }}</span> -
+                    <span class="proximo-horario">{{ cliente.data_hora.strftime('%H:%M') }}</span>
                     <span class="proximo-nome">{{ cliente.nome_cliente }}</span>
                 </p>
                 {% endfor %}
@@ -103,36 +103,42 @@
                 </thead>
                 <tbody>
                     <!-- Exemplo de linha: repete com o for do Jinja -->
-                    {% for ag in agendamentos %}
-                    <tr class="linha-agendamento" data-id="{{ ag.id }}">
-                        <td class="col-horario">{{ ag.data_hora }}</td>
-                        <td class="col-cliente">{{ ag.nome_cliente }}</td>
-                        <td class="col-telefone">
-                            <span> <a href="">{{ ag.whatsapp }}</a></span>
-                        </td>
-                        <td class="col-servico">{{ ag.corte_nome }}</td>
-                        <td class="col-duracao">{{ ag.tempo_corte }}</td>
-                        <td class="col-barbeiro">{{ ag.barbeiro }}</td>
-                        <td class="col-valor">{{ "%.2f"|format(ag.corte_preco) }}</td>
-                        <td class="col-status">
-                            <span class="status status-agendado">{{ ag.status }}</span>
-                        </td>
-                        <td class="col-acoes">
-                            <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
-                            <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar" {% if
-                                ag.status=='cancelado' or ag.status=='atendimento' or ag.status=='concluido'
-                                %}disabled{% endif %}>
-                                Cancelar
-                            </button>
+                    {% if agendamentos %}
+                        {% for ag in agendamentos %}
+                            <tr class="linha-agendamento" data-id="{{ ag.id }}">
+                                <td class="col-horario">{{ ag.data_hora }}</td>
+                                <td class="col-cliente">{{ ag.nome_cliente }}</td>
+                                <td class="col-telefone">
+                                    <span> <a href="">{{ ag.whatsapp }}</a></span>
+                                </td>
+                                <td class="col-servico">{{ ag.corte_nome }}</td>
+                                <td class="col-duracao">{{ ag.tempo_corte }}</td>
+                                <td class="col-barbeiro">{{ ag.barbeiro }}</td>
+                                <td class="col-valor">{{ "%.2f"|format(ag.corte_preco) }}</td>
+                                <td class="col-status">
+                                    <span class="status status-agendado">{{ ag.status }}</span>
+                                </td>
+                                <td class="col-acoes">
+                                    <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
+                                    <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar" {% if
+                                    ag.status=='cancelado' or ag.status=='atendimento' or ag.status=='concluido'
+                                    %}disabled{% endif %}>
+                                    Cancelar
+                                    </button>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="mensagem-vazia">
+                            Nenhum agendamento para este dia.
                         </td>
                     </tr>
-                    {% endfor %}
+                    {% endif %}
                 </tbody>
             </table>
         </div>
 
-        <!-- Mensagem para quando não houver agendamentos -->
-        <p class="mensagem-vazia">Nenhum agendamento para este dia.</p>
     </section>
 
     <!-- ===================== PARTE 3: AGENDAMENTO BALCÃO ===================== -->
@@ -219,23 +225,31 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Exemplo de linha: repita com o for do Jinja -->
+                    {% if usuarios %}
+                    {% for cliente in usuarios %}
                     <tr class="linha-cliente">
-                        <td>Nome do cliente</td>
-                        <td>(00) 00000-0000</td>
-                        <td>email@exemplo.com</td>
-                        <td>00/00/0000</td>
-                        <td>0</td>
+                        <td>{{ cliente.nome }}</td>
+                        <td>{{ cliente.whatsapp }}</td>
+                        <td>{{ cliente.email }}</td>
+                        <td>{{ cliente.ultima_visita }}</td>
+                        <td>{{ cliente.total_agendamentos }}</td>
                         <td class="col-acoes">
                             <a href="#" class="btn btn-pequeno btn-historico">Ver histórico</a>
                             <a href="#" class="btn btn-pequeno btn-editar">Editar</a>
                         </td>
                     </tr>
+                    {% endfor %}
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="mensagem-vazia">
+                            Nenhum Cliente cadastrado
+                        </td>
+                    </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
 
-        <p class="mensagem-vazia">Nenhum cliente cadastrado.</p>
     </section>
 
     <!-- ===================== PARTE 4: SERVIÇOS ===================== -->
@@ -279,7 +293,6 @@
 
 </div>
 
-</div>
 
 {% endblock %}
 
