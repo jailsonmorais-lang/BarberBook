@@ -12,7 +12,7 @@
 
     {% for ag in agendamento %}
     <div class="card-agendamento {{ 'cancelado' if ag.status_calculado == 'cancelado' else '' }}
-    {{ 'pendente' if ag.status_calculado == 'pendente' else '' }}
+    {{ 'aguardando' if ag.status_calculado == 'aguardando' else '' }}
     {{ 'concluido' if ag.status_calculado == 'concluido' else '' }}
     {{ 'atendimento' if ag.status_calculado == 'atendimento' else '' }}">
 
@@ -54,7 +54,7 @@
             </div>
             {% endif %}
 
-            {% if ag.status_calculado == 'pendente' %}
+            {% if ag.status_calculado == 'aguardando' %}
             <div class="card-acoes">
                 <button class="btn-cancelar" data-id="{{ ag.id }}">
                     Cancelar Agendamento

@@ -12,13 +12,14 @@ document.querySelector('button.btn-voltar').addEventListener('click', (evento) =
 // 1. Seleciona todos os botões
 const botoes = document.querySelectorAll('.btn-cancelar')
 // 2. Percorre cada um
-if (botoes.length > 0) {
+if (botoes) {
     botoes.forEach(btn => {
         btn.addEventListener('click', () => {
             // 3. Pega o data-id
             const id = btn.getAttribute('data-id')
             const card = btn.closest('.card-agendamento')
             const cancelamento = card.querySelector('.cancelamento')
+            if(!confirm('Deseja cancelar esse agendamento?'))return
             btn.disabled = true
 
             // 4. Envia para o Flask via fetch

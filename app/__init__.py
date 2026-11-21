@@ -1,5 +1,6 @@
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
+from jinja2 import StrictUndefined
 import os
 
 
@@ -14,6 +15,7 @@ def create_app():
                 template_folder='templates',
                 static_folder='static',
                 )
+
     app.wsgi_app = ProxyFix(
         app.wsgi_app,
         x_for=1,

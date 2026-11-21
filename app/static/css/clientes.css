@@ -1489,13 +1489,13 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
 }
 
 /* ===== CADA STATUS SÓ TROCA A COR ===== */
-.card-agendamento.pendente    { --rgb: 245, 185, 66; }
+.card-agendamento.aguardando    { --rgb: 245, 185, 66; }
 .card-agendamento.atendimento { --rgb: 56, 189, 248; }
 .card-agendamento.concluido   { --rgb: 52, 211, 153; }
 .card-agendamento.cancelado   { --rgb: 248, 113, 113; opacity: 0.8; }
 
 /* leve tom da cor do status por cima do fundo neutro */
-.card-agendamento.pendente,
+.card-agendamento.aguardando,
 .card-agendamento.atendimento,
 .card-agendamento.concluido,
 .card-agendamento.cancelado {

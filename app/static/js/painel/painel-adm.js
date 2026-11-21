@@ -1,35 +1,37 @@
 // BOTÃO DE SAIR
-const btnSair = document.querySelector('.btn-sair');
+const btnSair = document.querySelector('.btn-sair')
 if (btnSair) {
     btnSair.addEventListener('click', (evento) => {
-        evento.preventDefault();
+        evento.preventDefault()
         setTimeout(() => {
-            window.location = '/logout-adm';
+            window.location = '/logout-adm'
         }, 1500)
     });
 }
 
 // ABRIR FORMULÁRIO DE NOVO AGENDAMENTO
 const btnNovoAgendamento = document.querySelector('button#btn-novo-agendamento');
-const formBalcao = document.querySelector('form#form-balcao');
+const formBalcao = document.querySelector('form#form-balcao')
 if (btnNovoAgendamento && formBalcao) {
     btnNovoAgendamento.addEventListener('click', () => {
-        formBalcao.classList.toggle('escondido');
+        formBalcao.classList.toggle('escondido')
 
         if (formBalcao.classList.contains('escondido')) {
-            btnNovoAgendamento.textContent = 'Novo Agendamento';
+            btnNovoAgendamento.textContent = 'Novo Agendamento'
         } else {
-            btnNovoAgendamento.textContent = 'Fechar Formulário';
+            btnNovoAgendamento.textContent = 'Fechar Formulário'
         }
     });
 }
 
 // CANCELAR AGENDAMENTO
-const btnCancelarAgendamento = document.querySelectorAll('.btn-cancelar');
-if (btnCancelarAgendamento.length > 0) {
-    btnCancelarAgendamento.forEach(btn => {
+const botoesCancelar = document.querySelectorAll('.btn-cancelar')
+if (botoesCancelar) {
+    botoesCancelar.forEach(btn => {
         btn.addEventListener('click', () => {
-            const id = btn.getAttribute('data-id')
+            const id = btn.dataset.id
+            console.log('id:', id)
+            if (!confirm('Cancelar este agendamento?'))return;
             btn.disabled = true
 
             fetch('/adm-cancelar-agendamento', {
@@ -41,6 +43,7 @@ if (btnCancelarAgendamento.length > 0) {
             .then(dado => {
                 if (dado.erro) {
                     window.alert(dado.erro)
+                    btn.disabled = false
                 } else {
                     window.alert(dado.mensagem)
                     window.location.reload()
@@ -48,7 +51,7 @@ if (btnCancelarAgendamento.length > 0) {
             })
             .catch(erro => {
                 console.error('Erro:', erro)
-                alert(erro.message)
+                window.alert('Não foi possível cancelar. Tente novamente.')
                 btn.disabled = false
             })
         })

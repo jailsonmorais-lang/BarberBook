@@ -329,6 +329,8 @@ def pagina_agendamentos():
                 agendar = db.executar_query(sql_agendar, valores)
                 if agendar:
                     return jsonify({'mensagem': 'Agendamento realizado com sucesso!', 'id': agendar}), 200
+                
+                
                 else:
                     return jsonify({'erro': 'Agendamento não finalizado!'}), 400
 
@@ -390,10 +392,17 @@ def meus_agendamentos():
         sql = """
             UPDATE agendamentos
             SET status = 'concluido'
-            WHERE status = 'pendente'
-            AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND ) < NOW()"""
+            WHERE status IN ('aguardando', 'atendimento') 
+            AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND ) <= NOW()"""
+        sql_atendimento = '''
+            UPDATE agendamentos
+            SET status = 'atendimento'
+            WHERE status = 'aguardando'
+            AND data_hora <= NOW()
+            AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) > NOW()'''
 
         db.executar_query(sql)
+        db.executar_query(sql_atendimento)
 
 
         for ag in resultado:
@@ -401,7 +410,7 @@ def meus_agendamentos():
             if ag['status'] == 'cancelado':
                 ag['status_calculado'] = 'cancelado'
             elif agora < ag['data_hora']:
-                ag['status_calculado'] = 'pendente'
+                ag['status_calculado'] = 'aguardando'
             elif agora < fim:
                 ag['status_calculado'] = 'atendimento'
             else:
@@ -446,7 +455,7 @@ def cancelar_agendamento():
         status = resultado[0]['status']
         data_hora = resultado[0]['data_hora']
         agora = datetime.now()
-        if agora >= data_hora - PRAZO_CANCELAMENTO or status != 'pendente':
+        if agora >= data_hora - PRAZO_CANCELAMENTO or status != 'aguardando':
             return jsonify({'erro': 'Este agendamento não pode mais ser cancelado!'}), 400
 
         sql_guardar_dados = """
