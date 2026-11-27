@@ -5,17 +5,18 @@ const senhaCadastro = document.querySelector('input#password-criar')      /* Sen
 const senhaConfirmar = document.querySelector('input#password-confirmar') /* Confirmar a senha de cadastro */
 const whatsapp = document.querySelector('input#whatsapp')                 /* Whatsapp para cadastro */
 const respostaCadastro = document.querySelector('div#erro-cadastro')
-const btnCadastrar = document.querySelector('button#btn-cadastrar')
+const formCadastro = document.querySelector('#form-cadastro')
 
-if (btnCadastrar) {
-    btnCadastrar.addEventListener('click', (evento) => {
+if (formCadastro) {
+    formCadastro.addEventListener('submit', (evento) => {
         evento.preventDefault()
+        const whatsappLimpo = whatsapp.value.replace(/\D/g, '')
         if (nomeCadastro.value.length == 0) {
             mostrarMensagem(respostaCadastro, 'Campo "Nome" não pode ficar em branco!')
 
         } else if (/[0-9]/.test(nomeCadastro.value)) {
             mostrarMensagem(respostaCadastro, 'Nome não pode ter números!')
-            
+
         } else if (nomeCadastro.value.length < 3) {
             mostrarMensagem(respostaCadastro, 'Nome muito curto!')
 
@@ -34,6 +35,8 @@ if (btnCadastrar) {
         } else if (!/[A-Z]/.test(senhaCadastro.value)) {
             mostrarMensagem(respostaCadastro, 'Senha deve conter pelo menos uma letra maiúscula!')
         
+        } else if (!/[a-z]/.test(senhaCadastro.value)) {
+            mostrarMensagem(respostaCadastro, 'Senha deve conter pelo menos uma letra minúscula!')
         } else if (!/[0-9]/.test(senhaCadastro.value)) {
             mostrarMensagem(respostaCadastro, 'Senha deve conter pelo menos um número!')
         
@@ -41,15 +44,12 @@ if (btnCadastrar) {
             mostrarMensagem(respostaCadastro, 'Senha deve conter pelo menos um caractere especial!')
         
         } else if (/\s/.test(senhaCadastro.value)) {
-            mostrarMensagem(respostaCadastro, 'Senha não pode conter espaços!') 
+            mostrarMensagem(respostaCadastro, 'Senha não pode conter espaços!')
 
         } else if (senhaConfirmar.value !== senhaCadastro.value) {
             mostrarMensagem(respostaCadastro, 'As senhas não coincidem!')
 
-        } else if (whatsapp.value.length < 11) {
-            mostrarMensagem(respostaCadastro, 'Número de WhatsApp invalido!')
-
-        } else if (!/^[0-9]{11}$/.test(whatsapp.value.replace(" ", ''))) {
+        } else if (!/^[0-9]{11}$/.test(whatsappLimpo)) {
             mostrarMensagem(respostaCadastro, 'Número de WhatsApp invalido!')
 
         } else {
@@ -58,20 +58,20 @@ if (btnCadastrar) {
                 nome: nomeCadastro.value,
                 email: emailCadastro.value,
                 senha: senhaCadastro.value,
-                whatsapp: whatsapp.value
+                whatsapp: whatsappLimpo
             }
 
             fetch('/cadastro', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: csrfHeaders({ 'Content-Type': 'application/json' }),
                 body: JSON.stringify(dadosCadastro)
             })
-                .then(resposta => resposta.json())
-                .then(dados => {
-                    if (dados.erro) {
-                        respostaCadastro.innerHTML = dados.erro
+                .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
+                .then(({ resposta, dados }) => {
+                    if (!resposta.ok || dados.erro) {
+                        respostaCadastro.textContent = dados.erro || 'Não foi possível cadastrar.'
                     } else {
-                        respostaCadastro.innerHTML = dados.mensagem
+                        respostaCadastro.textContent = dados.mensagem
                         setTimeout(() => {
                             window.location = '/'
                         }, 2000)
@@ -79,9 +79,8 @@ if (btnCadastrar) {
                 })
                 .catch(erro => {
                     console.error('Erro:', erro)
-                    respostaCadastro.innerHTML = 'Ocorreu um erro ao cadastrar. Tente novamente mais tarde.'
+                    respostaCadastro.textContent = 'Ocorreu um erro ao cadastrar. Tente novamente mais tarde.'
                 })
         }
-    }
-    )
+    })
 }

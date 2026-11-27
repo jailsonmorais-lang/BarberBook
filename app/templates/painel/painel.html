@@ -68,6 +68,9 @@
                     <span class="proximo-nome">{{ cliente.nome_cliente }}</span>
                 </p>
                 {% endfor %}
+                {% if not proximo_cliente %}
+                <p class="card-texto">Nenhum próximo cliente hoje.</p>
+                {% endif %}
             </div>
         </div>
 
@@ -104,30 +107,30 @@
                 <tbody>
                     <!-- Exemplo de linha: repete com o for do Jinja -->
                     {% if agendamentos %}
-                        {% for ag in agendamentos %}
-                            <tr class="linha-agendamento" data-id="{{ ag.id }}">
-                                <td class="col-horario">{{ ag.data_hora }}</td>
-                                <td class="col-cliente">{{ ag.nome_cliente }}</td>
-                                <td class="col-telefone">
-                                    <span> <a href="">{{ ag.whatsapp }}</a></span>
-                                </td>
-                                <td class="col-servico">{{ ag.corte_nome }}</td>
-                                <td class="col-duracao">{{ ag.tempo_corte }}</td>
-                                <td class="col-barbeiro">{{ ag.barbeiro }}</td>
-                                <td class="col-valor">{{ "%.2f"|format(ag.corte_preco) }}</td>
-                                <td class="col-status">
-                                    <span class="status status-agendado">{{ ag.status }}</span>
-                                </td>
-                                <td class="col-acoes">
-                                    <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
-                                    <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar" {% if
-                                    ag.status=='cancelado' or ag.status=='atendimento' or ag.status=='concluido'
-                                    %}disabled{% endif %}>
-                                    Cancelar
-                                    </button>
-                                </td>
-                            </tr>
-                        {% endfor %}
+                    {% for ag in agendamentos %}
+                    <tr class="linha-agendamento" data-id="{{ ag.id }}">
+                        <td class="col-horario">{{ ag.data_hora.strftime('%H:%M') }}</td>
+                        <td class="col-cliente">{{ ag.nome_cliente }}</td>
+                        <td class="col-telefone">
+                            <span> <a href="">{{ ag.whatsapp }}</a></span>
+                        </td>
+                        <td class="col-servico">{{ ag.corte_nome }}</td>
+                        <td class="col-duracao">{{ ag.tempo_corte }}</td>
+                        <td class="col-barbeiro">{{ ag.barbeiro }}</td>
+                        <td class="col-valor">{{ "%.2f"|format(ag.corte_preco) }}</td>
+                        <td class="col-status">
+                            <span class="status status-agendado">{{ ag.status }}</span>
+                        </td>
+                        <td class="col-acoes">
+                            <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
+                            <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar" {% if
+                                ag.status=='cancelado' or ag.status=='atendimento' or ag.status=='concluido'
+                                %}disabled{% endif %}>
+                                Cancelar
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
                     {% else %}
                     <tr>
                         <td colspan="9" class="mensagem-vazia">
@@ -137,6 +140,12 @@
                     {% endif %}
                 </tbody>
             </table>
+            <dialog id="modal-cancelar-agendamento" class="modal-editar-cliente style-modal">
+                <h3>Cancelar agendamento?</h3>
+                <button type="button" class="btn-confirmar-cancelamento">Sim</button>
+                <button type="button" id="btn-fechar-modal-de-cancelamento"
+                    class="btn-recusar-cancelamento">Não</button>
+            </dialog>
         </div>
 
     </section>
@@ -148,33 +157,42 @@
             <button type="button" class="btn btn-destaque" id="btn-novo-agendamento">+ Novo Agendamento</button>
         </div>
 
-        <form action="" method="POST" id="form-balcao" class="formulario form-agendamento-balcao escondido">
+        <form action="{{ url_for('adm.adm_agendar_balcao') }}" method="POST" id="form-balcao"
+            class="formulario form-agendamento-balcao escondido">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
             <div class="campo">
                 <label for="nome-cliente">Nome do cliente</label>
-                <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva"
-                    required>
+                <input type="text" id="nome-cliente" name="nome_cliente" class="input"
+                    placeholder="Ex: João Silva" maxlength="150" required>
             </div>
 
             <div class="campo">
                 <label for="nome-barbeiro">Barbeiro</label>
                 <select name="barbeiro_id" id="barbeiro" class="input" required>
                     <option value="">Selecione o barbeiro</option>
+                    <option value="joao">João</option>
+                    <option value="pedro">Pedro</option>
                     <option value="carlos">Carlos</option>
                 </select>
             </div>
 
             <div class="campo">
-                <label for="telefone-cliente">Telefone</label>
-                <input type="tel" id="telefone-cliente" name="telefone_cliente" class="input"
-                    placeholder="(00) 00000-0000" required>
+                <label for="telefone-cliente">WhatsApp do cliente</label>
+                <input type="tel" id="telefone-cliente" name="whatsapp" class="input"
+                    placeholder="11999999999" inputmode="numeric" required>
             </div>
 
             <div class="campo">
                 <label for="servico">Serviço</label>
                 <select id="servico" name="servico_id" class="input" required>
                     <option value="">Selecione um serviço</option>
-                    <!-- Repita com o for do Jinja -->
-                    <option value="1">Corte - R$ 0,00</option>
+                    <option value="Corte Clássico" data-duracao="45">Corte Clássico - R$ 35</option>
+                    <option value="Barba &amp; Bigode" data-duracao="30">Barba &amp; Bigode - R$ 25</option>
+                    <option value="Corte + Barba" data-duracao="60">Corte + Barba - R$ 55</option>
+                    <option value="Infantil" data-duracao="35">Infantil - R$ 25</option>
+                    <option value="Sobrancelha" data-duracao="15">Sobrancelha - R$ 15</option>
+                    <option value="Platinado" data-duracao="90">Platinado - R$ 80</option>
                 </select>
             </div>
 
@@ -183,9 +201,14 @@
                 <input type="date" id="data-agendamento" name="data" class="input" required>
             </div>
 
-            <div class="campo">
-                <label for="horario">Horário</label>
-                <input type="time" id="horario" name="horario" class="input" required>
+            <div class="campo campo-largo">
+                <label>Horários disponíveis</label>
+                <div id="horarios-balcao" class="horarios-balcao" role="group"
+                    aria-label="Horários disponíveis para agendamento">
+                </div>
+                <p id="mensagem-horarios-balcao" role="status">
+                    Selecione barbeiro, serviço e data para consultar os horários.
+                </p>
             </div>
 
             <div class="campo campo-largo">
@@ -197,6 +220,7 @@
                 <button type="submit" class="btn btn-destaque">Agendar</button>
                 <button type="reset" class="btn btn-secundario">Limpar</button>
             </div>
+            <div id="retorno-balcao" class="erro" role="status"></div>
         </form>
     </section>
 
@@ -234,8 +258,10 @@
                         <td>{{ cliente.ultima_visita }}</td>
                         <td>{{ cliente.total_agendamentos }}</td>
                         <td class="col-acoes">
-                            <a href="#" class="btn btn-pequeno btn-historico">Ver histórico</a>
-                            <a href="#" class="btn btn-pequeno btn-editar">Editar</a>
+                            <!-- <a href="#" class="btn btn-pequeno btn-historico">Ver histórico</a> -->
+                            <button type="button" class="btn btn-pequeno btn-editar btn-editar-cliente"
+                                data-id='{{ cliente.id }}' data-nome='{{ cliente.nome }}'
+                                data-whatsapp='{{ cliente.whatsapp }}'>Editar</button>
                         </td>
                     </tr>
                     {% endfor %}
@@ -248,12 +274,30 @@
                     {% endif %}
                 </tbody>
             </table>
+            <dialog id="modal-editar-cliente" class="modal-editar-cliente">
+                <form id="form-editar-cliente">
+                    <h3>Editar cliente</h3>
+
+                    <input type="hidden" id="editar-cliente-id">
+
+                    <label for="editar-cliente-nome">Nome</label>
+                    <input type="text" id="editar-cliente-nome" class="input" required>
+
+                    <label for="editar-cliente-whatsapp">WhatsApp</label>
+                    <input type="tel" id="editar-cliente-whatsapp" class="input" required>
+
+                    <div id="retorno-editar-cliente" class="erro"></div>
+
+                    <button type="submit" class="btn btn-destaque">Salvar</button>
+                    <button type="button" id="btn-fechar-modal" class="btn btn-secundario">Cancelar</button>
+                </form>
+            </dialog>
         </div>
 
     </section>
 
     <!-- ===================== PARTE 4: SERVIÇOS ===================== -->
-    <section id="servicos" class="secao secao-servicos">
+    <!-- <section id="servicos" class="secao secao-servicos">
         <div class="secao-cabecalho">
             <h2 class="titulo-secao">Serviços</h2>
             <a href="#" class="btn btn-destaque">+ Novo Serviço</a>
@@ -272,7 +316,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Exemplo de linha: repita com o for do Jinja -->
+                     Exemplo de linha: repita com o for do Jinja
                     <tr class="linha-servico">
                         <td>Corte</td>
                         <td>Corte masculino tradicional</td>
@@ -289,7 +333,7 @@
         </div>
 
         <p class="mensagem-vazia">Nenhum serviço cadastrado.</p>
-    </section>
+    </section> -->
 
 </div>
 

@@ -4,68 +4,106 @@
 <div id="dashboard">
     <section>
         <div id="section-dashboard" class="div-section">
-            <h2 class="titulo-dashboard">Estilo que faz <br><span class="destaque">a diferença</span></h2>
-            <p id="tradicao">Tradição em cortes masculinos com a qualidade e sofisticação que você merece
-            </p>
-            <div class="logo">
-                <img src="{{ url_for('static', filename='assets/solomka2002-salon-7820299.webp') }}"
-                    alt="img ilustrativa" loading="lazy">
-            </div>
+            <header class="dashboard-hero">
+                <div class="dashboard-hero-copy">
+                    <p class="dashboard-eyebrow">Cuidado e precisão em cada corte</p>
+                    <h2 class="titulo-dashboard">Estilo que faz <span class="destaque">a diferença</span></h2>
+                    <p id="tradicao">Tradição em cortes masculinos com a qualidade e sofisticação que você merece.</p>
+                    <a class="dashboard-hero-cta" href="#services-py">
+                        Conheça os serviços
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <path d="M5 12h14M13 6l6 6-6 6" />
+                        </svg>
+                    </a>
+                </div>
+                <div class="dashboard-hero-image">
+                    <img src="{{ url_for('static', filename='assets/pexels-cottonbro-3998403.webp') }}"
+                        alt="Barbeiro cuidando da barba de um cliente">
+                    <span class="dashboard-hero-caption">Precisão em cada detalhe</span>
+                </div>
+            </header>
 
-            <h3 class="titulo-h3">Porque nos escolher?</h3>
-            <p>Experiência <span class="destaque">Premium</span> em cada detalhe</p>
-            <div id="qualificacoes">
-                <div class="experiencia">
-                    <div class="icones-exp">
-                        <img src="{{ url_for('static', filename='assets/premio.svg') }}" alt="certificados"
-                            loading="lazy">
-                    </div>
-                    <p>Profissionais Qualificados <br><span class="destaque">Barbeiros experientes e
-                            certificados</span></p>
+            <section class="dashboard-benefits" aria-labelledby="dashboard-benefits-title">
+                <div class="dashboard-section-heading">
+                    <p class="dashboard-eyebrow">A experiência Morais</p>
+                    <h3 class="titulo-h3" id="dashboard-benefits-title">Por que nos escolher?</h3>
+                    <p>Um atendimento pensado para você, do primeiro corte ao acabamento.</p>
                 </div>
-                <div class="experiencia">
-                    <div class="icones-exp">
-                        <img src="{{ url_for('static', filename='assets/brilhos.svg') }}" alt="premium" loading="lazy">
-                    </div>
-                    <p>Produto Premium <br><span class="destaque">Utilizamos as melhores marcas do
-                            mercado</span></p>
+                <div id="qualificacoes">
+                    <article class="experiencia">
+                        <div class="icones-exp" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="6" cy="6" r="3" />
+                                <circle cx="6" cy="18" r="3" />
+                                <path d="m8.1 8.1 12.8 12.8M14.5 9.5 20 4m-11.9 11.9L12 12" />
+                            </svg>
+                        </div>
+                        <div class="experiencia-texto">
+                            <h4>Profissionais qualificados</h4>
+                            <p>Barbeiros experientes e certificados</p>
+                        </div>
+                    </article>
+                    <article class="experiencia">
+                        <div class="icones-exp" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <path d="M9 3h6m-5 0v5l-4 3v9a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-9l-4-3V3" />
+                                <path d="M7 12h10m-7 4h4" />
+                            </svg>
+                        </div>
+                        <div class="experiencia-texto">
+                            <h4>Produtos profissionais</h4>
+                            <p>Utilizamos as melhores marcas do mercado</p>
+                        </div>
+                    </article>
+                    <article class="experiencia">
+                        <div class="icones-exp" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 7v5l3 2m1 5 2 2 4-4" />
+                            </svg>
+                        </div>
+                        <div class="experiencia-texto">
+                            <h4>Pontualidade</h4>
+                            <p>Respeitamos seu tempo e horário agendado</p>
+                        </div>
+                    </article>
+                    <article class="experiencia">
+                        <div class="icones-exp" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                                <circle cx="10" cy="8" r="4" />
+                                <path d="M3 21a7 7 0 0 1 14 0m3-13v6m-3-3h6" />
+                            </svg>
+                        </div>
+                        <div class="experiencia-texto">
+                            <h4>Atendimento personalizado</h4>
+                            <p>Cada cliente é único para nós</p>
+                        </div>
+                    </article>
                 </div>
-                <div class="experiencia">
-                    <div class="icones-exp">
-                        <img src="{{ url_for('static', filename='assets/clock.svg') }}" alt="pontualidade"
-                            loading="lazy">
-                    </div>
-                    <p>Pontualidade <br><span class="destaque">Respeitamos seu tempo e horário
-                            agendado</span></p>
-                </div>
-                <div class="experiencia">
-                    <div class="icones-exp">
-                        <img src="{{ url_for('static', filename='assets/usuarios.svg') }}"
-                            alt="atendimento personalizado" loading="lazy">
-                    </div>
-                    <p>Atendimento Personalizado <br><span class="destaque">Cada cliente é único para
-                            nós</span></p>
-                </div>
-            </div>
-            <section>
+            </section>
+            <section class="services-dashboard" aria-labelledby="dashboard-services-title">
                 <div id="services-py">
-                    <h2 style="text-align: center;" class="titulo-secundario">Escolha o servico ideal</h2>
-                    <p><span class="destaque">Qualidade e precisão em cada atendimento</span></p>
+                    <div class="dashboard-section-heading dashboard-services-heading">
+                        <p class="dashboard-eyebrow">Seu próximo visual começa aqui</p>
+                        <h2 class="titulo-secundario" id="dashboard-services-title">Escolha o serviço ideal</h2>
+                        <p>Qualidade e precisão em cada atendimento.</p>
+                    </div>
                     <div id="escolha-o-servico">
                         <div class="div-imgcorte-descricao-preco">
                             <div class="cortes-text-cards">
                                 <span class="precos">R$ 35</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/ornaw-haircut-4019676_1280.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Barbeiro realizando um corte clássico" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Corte Clássico</h3>
                                 <p class="descricao-do-corte">Corte tradicional com máquina e tesoura</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>45 min</span>
                                     <a data-corte="classico" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>
@@ -77,15 +115,16 @@
                                 <span class="precos">R$ 25</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/pexels-beard-1845166_1280.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Barbeiro fazendo acabamento de barba" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Barba & Bigode</h3>
                                 <p class="descricao-do-corte">Alinhamento completo com navalha</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>30 min</span>
                                     <a data-corte="barba" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>
@@ -97,15 +136,16 @@
                                 <span class="precos">R$ 55</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/pexels-cottonbro-3998415.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Cliente recebendo corte e barba" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Corte + Barba</h3>
                                 <p class="descricao-do-corte">Combo completo para o visual perfeito</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>60 min</span>
                                     <a data-corte="combo" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>
@@ -117,15 +157,16 @@
                                 <span class="precos">R$ 25</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/mostafa_meraji-barber-6818714_1280.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Barbeiro realizando um corte infantil" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Infantil</h3>
                                 <p class="descricao-do-corte">Corte especial para crianças</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>35 min</span>
                                     <a data-corte="infantil" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>
@@ -137,15 +178,16 @@
                                 <span class="precos">R$ 15</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/pexels-cottonbro-3998428.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Design de sobrancelha" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Sobrancelha</h3>
                                 <p class="descricao-do-corte">Design e alinhamento preciso</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>15 min</span>
                                     <a data-corte="sobrancelha" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>
@@ -157,15 +199,16 @@
                                 <span class="precos">R$ 80</span>
                                 <img class="img-cortes"
                                     src="{{ url_for('static', filename='assets/pexels-pavel-danilyuk-7518760.webp') }}"
-                                    alt="corte classico" loading="lazy">
+                                    alt="Cabelo platinado sendo preparado" loading="lazy">
                             </div>
                             <div class="div-informacoes-cortes">
                                 <h3 class="nome-dos-cortes">Platinado</h3>
                                 <p class="descricao-do-corte">Descoloração completa profissional</p>
                                 <div class="tempo-corte-botao-agendar">
-                                    <img class="icone-clock"
-                                        src="{{ url_for('static', filename='assets/clock-tempo.svg') }}"
-                                        alt="tempo de corte" loading="lazy">
+                                    <svg class="icone-clock" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path d="M12 7v5l3 2" />
+                                    </svg>
                                     <span>90 min</span>
                                     <a data-corte="platinado" class="div-informacoes-cortes-agendar"
                                         href="#agendar-agora">Agendar</a>

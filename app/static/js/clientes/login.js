@@ -2,10 +2,10 @@
 const email = document.querySelector('input#email-login')                 /* Email de login */
 const senha = document.querySelector('input#password-login')              /* Senha de login */
 const respostaLogin = document.querySelector('div#erro-login')            /* div para mostrar reposta no momento do login */
-const btnLogin = document.querySelector('button#btn-login')
+const formLogin = document.querySelector('#form-login')
 
-if (btnLogin) {
-    btnLogin.addEventListener('click', (evento) => {
+if (formLogin) {
+    formLogin.addEventListener('submit', (evento) => {
         evento.preventDefault()
         if (email.value.length == 0) {
             alert('Campo de Email obrigatório')
@@ -28,21 +28,25 @@ if (btnLogin) {
             }
             fetch('/', {
                 method: 'POST',
-                headers: {
+                headers: csrfHeaders({
                     'Content-Type': 'application/json'
-                },
+                }),
                 body: JSON.stringify(dadosParaLogin)
             })
-                .then(resposta => resposta.json())
-                .then(dados => {
-                    if (dados.erro) {
-                        respostaLogin.innerHTML = dados.erro
+                .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
+                .then(({ resposta, dados }) => {
+                    if (!resposta.ok || dados.erro) {
+                        respostaLogin.textContent = dados.erro || 'Não foi possível fazer login.'
                     } else {
                         mostrarMensagem(respostaLogin, 'Login realizado com sucesso!')
                         setTimeout(() => {
                             window.location = '/dashboard'
                         }, 2000)
                     }
+                })
+                .catch(erro => {
+                    console.error('Erro ao fazer login:', erro)
+                    respostaLogin.textContent = 'Erro de conexão. Tente novamente.'
                 })
         }
     })

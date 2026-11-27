@@ -8,9 +8,8 @@
 <section>
     <div class="div-section">
         <h2 class="titulo-secundario">Faça seu Login</h2>
-        <form>
+        <form id="form-login">
             <div class="form-login">
-                <form action="">
                     <label for="email-login" class="label">Email </label>
                     <div class="logar">
                         <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
@@ -56,7 +55,6 @@
                     <div class="botao-login">
                         <button id="btn-login" type="submit">Login</button>
                     </div>
-                </form>
             </div>
         </form>
     </div>

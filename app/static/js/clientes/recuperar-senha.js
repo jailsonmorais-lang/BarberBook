@@ -2,7 +2,7 @@
 const btnEnviarCodigo = document.querySelector('a#enviarcodigo')
 let emailRecupera = document.querySelector('input#whatsapp-recuperar')
 const respostaRecuperaSenha = document.querySelector('div#erro-recupera-senha')
-const btnVerificarCodigo = document.querySelector('button#btn-verificar-codigo')
+const formRecuperacao = document.querySelector('#form-recuperacao')
 let codigo = document.querySelector('input#codigo')
 
 
@@ -18,14 +18,14 @@ if (btnEnviarCodigo) {
         } else {
             fetch('/recuperacao-de-senha', {
                 method: 'POST',
-                headers: {
+                headers: csrfHeaders({
                     'content-type': 'application/json'
-                },
+                }),
                 body: JSON.stringify({ email: emailRecupera.value })
             })
-                .then(resposta => resposta.json())
-                .then(dados => {
-                    if (dados.erro) {
+                .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
+                .then(({ resposta, dados }) => {
+                    if (!resposta.ok || dados.erro) {
                         mostrarMensagem(respostaRecuperaSenha, dados.erro)
                     } else {
                         mostrarMensagem(respostaRecuperaSenha, 'Código enviado! Verifique seu email')
@@ -39,8 +39,8 @@ if (btnEnviarCodigo) {
     })
 }
 
-if (btnVerificarCodigo) {
-    btnVerificarCodigo.addEventListener('click', (evento) => {
+if (formRecuperacao) {
+    formRecuperacao.addEventListener('submit', (evento) => {
         evento.preventDefault()
         if (codigo.value.length == 0) {
             mostrarMensagem(respostaRecuperaSenha, 'Digite o código!')
@@ -48,14 +48,14 @@ if (btnVerificarCodigo) {
 
             fetch('/validar-codigo', {
                 method: 'POST',
-                headers: {
+                headers: csrfHeaders({
                     'content-type': 'application/json'
-                },
+                }),
                 body: JSON.stringify({ codigo: codigo.value })
             })
-                .then(resposta => resposta.json())
-                .then(dados => {
-                    if (dados.erro) {
+                .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
+                .then(({ resposta, dados }) => {
+                    if (!resposta.ok || dados.erro) {
                         mostrarMensagem(respostaRecuperaSenha, dados.erro)
                     } else {
                         mostrarMensagem(respostaRecuperaSenha, dados.mensagem)
@@ -63,6 +63,10 @@ if (btnVerificarCodigo) {
                             window.location = '/criar-senha'
                         }, 2000)
                     }
+                })
+                .catch(erro => {
+                    console.error('Erro ao validar código:', erro)
+                    mostrarMensagem(respostaRecuperaSenha, 'Erro de conexão. Tente novamente.')
                 })
         }
     })

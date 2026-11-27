@@ -1,11 +1,15 @@
 from flask import Blueprint, abort, render_template, request, jsonify, session, redirect, url_for
 from app.models import db
-from datetime import date, datetime
+from app.agenda_service import BARBEIROS, SERVICOS, config_dias, gerar_grade_horarios
+from datetime import datetime, timedelta
 import pytz
 import bcrypt
+import logging
+import re
 
 
 adm_routes = Blueprint('adm', __name__)
+logger = logging.getLogger(__name__)
 
 
 def usuario_eh_dono():
@@ -17,6 +21,11 @@ def usuario_eh_dono():
     return bool(resultado) and resultado[0]['tipo'] == 'dono'
 
 
+def json_dict():
+    dados = request.get_json(silent=True)
+    return dados if isinstance(dados, dict) else {}
+
+
 @adm_routes.route('/login-adm')
 def login_painel_pagina():
     session.clear()
@@ -24,30 +33,31 @@ def login_painel_pagina():
     return render_template('painel/login-painel.html')
 
 
+@adm_routes.route('/logout-adm', methods=['POST'])
+def logout():
+    session.clear()
+    return jsonify({'ok': True}), 200
+
+
 @adm_routes.route('/login-painel', methods=['POST'])
 def login_painel():
     try:
-        # 1) Receber os dados.
-        dados_recebidos = request.get_json(silent=True) or {}
+        dados_recebidos = json_dict()
         email = dados_recebidos.get('email')
         senha = dados_recebidos.get('senha')
 
-        # 2) Os campos vieram preenchidos e são texto?
         if (not isinstance(email, str) or not isinstance(senha, str) or not email or not senha):
             return jsonify({'erro': 'Preencha todos os dados'}), 400
 
-        # 3) Buscar o usuário pelo e-mail (o WHERE é o que filtra!).
+        email = email.strip().lower()
         verifica_email = 'SELECT id, senha, tipo FROM usuarios WHERE email = %s'
         resultado = db.obter_dados(verifica_email, (email,))
 
-        # 4) Achou alguém? Isso vem ANTES de ler a senha.
         if not resultado:
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
 
-        # 5) Agora é seguro pegar a primeira (e única) linha.
         usuario = resultado[0]
 
-        # 6) A senha digitada bate com o hash do banco?
         senha_bytes = dados_recebidos['senha'].encode('utf-8')
         senha_hash_banco = resultado[0]['senha']
         senha_correta = bcrypt.checkpw(
@@ -56,36 +66,31 @@ def login_painel():
         if not senha_correta:
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
 
-        # 7) Essa conta é do dono?
         if usuario['tipo'] != 'dono':
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
 
-        # 8) Entregar o crachá (a sessão).
         session.clear()
         session['usuario_id'] = usuario['id']
 
-        # 9) Responder sucesso. O JavaScript redireciona para /painel.
         return jsonify({'ok': True}), 200
 
-    # Mostra o erro no terminal e responde 500
-    except Exception as erro:
-        print('Erro em /login-painel:', erro)
-        return jsonify({'erro': 'Erro interno do servidor'}), 500
+    except Exception:
+        logger.exception('Erro ao realizar login administrativo')
+        return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
 @adm_routes.route('/painel')
 def painel_dashboard():
-    # Pergunta 1: tem crachá? Se não, vai para o login.
     if not session.get('usuario_id'):
         return redirect(url_for('adm.login_painel_pagina'))
 
-    # Pergunta 2: o crachá é de dono? Se não, acesso proibido.
     if not usuario_eh_dono():
         abort(403)
 
     fuso_brasilia = pytz.timezone('America/Sao_Paulo')
     hoje = datetime.now(fuso_brasilia).date()
     data_atual = datetime.now(fuso_brasilia).strftime('%d/%m/%Y')
+    agora = datetime.now(fuso_brasilia).replace(tzinfo=None)
 
     agendamentos = '''
     SELECT id, nome_cliente, whatsapp, corte_nome, tempo_corte, corte_preco, barbeiro, data_hora, status
@@ -94,6 +99,15 @@ def painel_dashboard():
     ORDER BY data_hora
     '''
     resultado = db.obter_dados(agendamentos, (hoje,))
+    for agendamento in resultado:
+        if agendamento['status'] not in ('cancelado', 'concluido'):
+            fim = agendamento['data_hora'] + agendamento['tempo_corte']
+            if agora >= fim:
+                agendamento['status'] = 'concluido'
+            elif agora >= agendamento['data_hora']:
+                agendamento['status'] = 'atendimento'
+            else:
+                agendamento['status'] = 'aguardando'
 
     ag_hoje = '''
     SELECT COUNT(*) AS total
@@ -106,9 +120,16 @@ def painel_dashboard():
     agendamentos_concluidos = '''
     SELECT COUNT(*) AS total
     FROM agendamentos
-    WHERE DATE(data_hora) = %s AND status = 'concluido'
+    WHERE DATE(data_hora) = %s
+    AND (
+        status = 'concluido'
+        OR (
+            status IN ('aguardando', 'atendimento')
+            AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) <= %s
+        )
+    )
     '''
-    busca_total_concluidos = db.obter_dados(agendamentos_concluidos, (hoje,))
+    busca_total_concluidos = db.obter_dados(agendamentos_concluidos, (hoje, agora))
     total_concluidos = busca_total_concluidos[0]['total']
 
     agendamentos_cancelados = '''
@@ -136,10 +157,11 @@ def painel_dashboard():
     AND status NOT IN ('cancelado', 'concluido', 'atendimento')
     ORDER BY data_hora
     '''
-    buscar_proximos_clientes = db.obter_dados(proximo_cliente, (hoje, hoje,))
+    buscar_proximos_clientes = db.obter_dados(proximo_cliente, (hoje, agora))
 
     lista_clientes = '''
     SELECT
+        usuarios.id,
         usuarios.nome,
         usuarios.email,
         usuarios.whatsapp,
@@ -148,14 +170,21 @@ def painel_dashboard():
     FROM usuarios
     LEFT JOIN agendamentos
         ON usuarios.id = agendamentos.usuario_id
-        AND agendamentos.status = 'concluido'
+        AND (
+            agendamentos.status = 'concluido'
+            OR (
+                agendamentos.status IN ('aguardando', 'atendimento')
+                AND DATE_ADD(agendamentos.data_hora, INTERVAL agendamentos.tempo_corte HOUR_SECOND) <= %s
+            )
+        )
+    WHERE usuarios.tipo = 'cliente'
     GROUP BY
         usuarios.id,
         usuarios.nome,
         usuarios.email,
         usuarios.whatsapp
     '''
-    buscar_dados_clientes = db.obter_dados(lista_clientes,)
+    buscar_dados_clientes = db.obter_dados(lista_clientes, (agora,))
 
     return render_template('painel/painel.html',
                            agendamentos=resultado,
@@ -168,11 +197,71 @@ def painel_dashboard():
                            data_hoje=data_atual
                            )
 
+# ROTA PARA ATUALIZAR DADOS DOS CLIENTES
+@adm_routes.route('/adm-editar-cliente', methods=['POST'])
+def editar_cliente():
+    try:
+        if not session.get('usuario_id'):
+            return jsonify({'erro': 'Sessão expirada.'}), 401
 
-@adm_routes.route('/logout-adm')
-def logout():
-    session.clear()
-    return redirect(url_for('adm.login_painel_pagina'))
+        if not usuario_eh_dono():
+            return jsonify({'erro': 'Acesso negado'}), 403
+
+        dados = json_dict()
+
+        cliente_id = dados.get('id')
+        nome = dados.get('nome')
+        whatsapp = dados.get('whatsapp')
+
+        if isinstance(cliente_id, bool):
+            return jsonify({'erro': 'Cliente inválido.'}), 400
+
+        try:
+            cliente_id = int(cliente_id)
+        except (TypeError, ValueError):
+            return jsonify({'erro': 'cliente inválido.'}), 400
+
+        if not isinstance(nome, str) or not isinstance(whatsapp, str):
+            return jsonify({'erro': 'Preencha todos os dados.'}), 400
+
+        nome = nome.strip()
+        whatsapp = whatsapp.strip()
+
+        if (not re.fullmatch(r'.{3,150}', nome)
+                or not re.fullmatch(r'\d{11}', whatsapp)):
+            return jsonify({'erro': 'Preencha todos os dados.'}), 400
+
+        verificar_cliente = 'SELECT id, tipo FROM usuarios WHERE id = %s'
+        resultado = db.obter_dados(verificar_cliente, (cliente_id,))
+
+        if not resultado:
+            return jsonify({'erro': 'Cliente não encontrado.'}), 404
+
+        usuario = resultado[0]
+
+        if usuario['tipo'] != 'cliente':
+            return jsonify({'erro': 'Este usuário não é um cliente.'}), 400
+
+        atualizar_cliente = '''
+        UPDATE usuarios
+        SET nome = %s, whatsapp = %s
+        WHERE id = %s AND tipo = 'cliente'
+        '''
+        resultado_sql = db.executar_query(
+            atualizar_cliente,
+            (nome, whatsapp, cliente_id)
+        )
+        if not resultado_sql:
+            cliente_ainda_existe = db.obter_dados(
+                verificar_cliente, (cliente_id,)
+            )
+            if not cliente_ainda_existe:
+                return jsonify({'erro': 'Cliente não encontrado.'}), 404
+        return jsonify({'mensagem': 'Cliente atualizado com sucesso.'}), 200
+
+    except Exception as erro:
+        logger.exception('Erro ao editar cliente')
+        return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
 @adm_routes.route('/adm-cancelar-agendamento', methods=['POST'])
@@ -185,11 +274,18 @@ def cancelar_agendamento():
         return jsonify({'erro': 'Acesso negado.'}), 403
 
     try:
-        dados = request.get_json(silent=True) or {}
+        agora = datetime.now(
+            pytz.timezone('America/Sao_Paulo')
+        ).replace(tzinfo=None)
+        dados = json_dict()
         agendamento_id = dados.get('id')
 
-        if not agendamento_id:
+        if isinstance(agendamento_id, bool):
             return jsonify({'erro': 'Agendamento não informado'}), 400
+        try:
+            agendamento_id = int(agendamento_id)
+        except (TypeError, ValueError):
+            return jsonify({'erro': 'Agendamento inválido.'}), 400
 
         hora_agendamento = '''
         SELECT status
@@ -209,22 +305,117 @@ def cancelar_agendamento():
         sql_guardar_dados = '''
         UPDATE agendamentos
         SET status = 'cancelado'
-        WHERE id = %s AND status = 'aguardando'
+        WHERE id = %s AND status = 'aguardando' AND data_hora > %s
         '''
-        resultado_sql = db.executar_query(sql_guardar_dados, (agendamento_id,))
+        resultado_sql = db.executar_query(sql_guardar_dados, (agendamento_id, agora))
 
         if resultado_sql:
             return jsonify({'mensagem': 'Agendamento cancelado com sucesso'}), 200
 
-        return jsonify({'erro': 'Não foi possível cancelar o agendamento'}), 500
+        return jsonify({'erro': 'O agendamento já começou ou mudou de estado.'}), 409
 
     except Exception as erro:
-        print('Erro em /adm-cancelar-agendamento:', erro)
+        logger.exception('Erro ao cancelar agendamento pelo painel')
         return jsonify({'erro': 'Erro interno do servidor'}), 500
 
 
-adm_routes.route('/adm-agendar-balcao', methods=['POST'])
-
-
+@adm_routes.route('/adm-agendar-balcao', methods=['POST'])
 def adm_agendar_balcao():
-    pass
+    if not session.get('usuario_id'):
+        return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
+
+    if not usuario_eh_dono():
+        return jsonify({'erro': 'Acesso negado.'}), 403
+
+    try:
+        dados = json_dict()
+        nome_cliente = dados.get('nome_cliente')
+        whatsapp_recebido = dados.get('whatsapp')
+        barbeiro_id = dados.get('barbeiro_id')
+        corte_nome = dados.get('servico_id')
+        data = dados.get('data')
+        horario = dados.get('horario')
+        observacao = dados.get('observacoes', '')
+
+        if not all(isinstance(valor, str) for valor in (
+                nome_cliente, whatsapp_recebido, barbeiro_id,
+                corte_nome, data, horario, observacao)):
+            return jsonify({'erro': 'Preencha os dados do agendamento.'}), 400
+
+        nome_cliente = nome_cliente.strip()
+        whatsapp = re.sub(r'\D', '', whatsapp_recebido)
+        if not re.fullmatch(r'.{3,150}', nome_cliente):
+            return jsonify({'erro': 'Informe o nome do cliente (de 3 a 150 caracteres).'}), 400
+        if (not re.fullmatch(r'[0-9\s()+-]+', whatsapp_recebido)
+                or not re.fullmatch(r'\d{11}', whatsapp)):
+            return jsonify({'erro': 'Informe um WhatsApp com 11 dígitos.'}), 400
+        if barbeiro_id not in BARBEIROS or corte_nome not in SERVICOS:
+            return jsonify({'erro': 'Selecione um barbeiro e serviço válidos.'}), 400
+        if len(observacao) > 500:
+            return jsonify({'erro': 'A observação deve ter no máximo 500 caracteres.'}), 400
+
+        data_hora = datetime.strptime(
+            f'{data} {horario}:00', '%Y-%m-%d %H:%M:%S'
+        )
+        fuso_brasilia = pytz.timezone('America/Sao_Paulo')
+        agora = datetime.now(fuso_brasilia).replace(tzinfo=None)
+        if data_hora <= agora:
+            return jsonify({'erro': 'Escolha uma data e horário futuros.'}), 400
+
+        regra_dia = config_dias.get(data_hora.weekday())
+        if not regra_dia or data_hora.strftime('%H:%M') not in gerar_grade_horarios(data_hora.date()):
+            return jsonify({'erro': 'Horário fora do expediente.'}), 400
+
+        descricao, minutos, preco = SERVICOS[corte_nome]
+        fim_agendamento = data_hora + timedelta(minutes=minutos)
+        fim_expediente = datetime.combine(
+            data_hora.date(),
+            datetime.strptime(regra_dia[1], '%H:%M').time()
+        )
+        if fim_agendamento > fim_expediente:
+            return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
+
+        barbeiro = BARBEIROS[barbeiro_id]
+        conflito = '''
+        SELECT id
+        FROM agendamentos
+        WHERE barbeiro = %s
+            AND DATE(data_hora) = %s
+            AND status <> 'cancelado'
+            AND %s < DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND)
+            AND %s > data_hora
+        '''
+        ocupados = db.obter_dados(
+            conflito, (barbeiro, data_hora.date(), data_hora, fim_agendamento)
+        )
+        if ocupados:
+            return jsonify({'erro': 'Este horário já está ocupado.'}), 409
+
+        tempo_formatado = f'{minutos // 60:02d}:{minutos % 60:02d}:00'
+        inserir_agendamento = '''
+        INSERT INTO agendamentos (
+            usuario_id, nome_cliente, whatsapp, corte_nome, corte_descricao,
+            tempo_corte, corte_preco, barbeiro, data_hora, observacao
+        )
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+        '''
+        agendamento_id = db.executar_query(
+            inserir_agendamento,
+            (
+                None, nome_cliente, whatsapp,
+                corte_nome, descricao, tempo_formatado, preco, barbeiro,
+                data_hora, observacao or None
+            )
+        )
+        if not agendamento_id:
+            return jsonify({'erro': 'Não foi possível criar o agendamento.'}), 500
+        return jsonify({
+            'mensagem': 'Agendamento de balcão criado com sucesso.',
+            'id': agendamento_id
+        }), 201
+
+    except ValueError:
+        return jsonify({'erro': 'Data ou horário inválido.'}), 400
+    except Exception:
+        logger.exception('Erro ao criar agendamento de balcão')
+        return jsonify({'erro': 'Erro interno do servidor.'}), 500

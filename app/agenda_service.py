@@ -1,13 +1,23 @@
 from datetime import datetime, timedelta
 from app.models import db
 
+SERVICOS = {
+    'Corte Clássico': ('Corte tradicional com máquina e tesoura', 45, 35),
+    'Barba & Bigode': ('Alinhamento completo com navalha', 30, 25),
+    'Corte + Barba': ('Combo completo para o visual perfeito', 60, 55),
+    'Infantil': ('Corte especial para crianças', 35, 25),
+    'Sobrancelha': ('Design e alinhamento preciso', 15, 15),
+    'Platinado': ('Descoloração completa profissional', 90, 80),
+}
+BARBEIROS = {'joao': 'João', 'pedro': 'Pedro', 'carlos': 'Carlos'}
+
 config_dias = {
     0: ("08:00", "18:00", 30),  # Segunda
     1: ("08:00", "18:00", 30),  # Terça
     2: ("08:00", "18:00", 30),  # Quarta
     3: ("08:00", "18:00", 30),  # Quinta
     4: ("08:00", "18:00", 30),  # Sexta
-    5: ("09:00", "22:00", 3),  # Sábado (Horário reduzido)
+    5: ("09:00", "22:00", 30),  # Sábado
     6: None                     # Domingo (Fechado)
 }
 
@@ -25,7 +35,7 @@ def gerar_grade_horarios(data_alvo):
     intervalo = timedelta(minutes=min_intervalo)
 
     grade = []
-    while atual <= fim:
+    while atual < fim:
         grade.append(atual.strftime('%H:%M'))
         atual += intervalo
 
@@ -40,10 +50,28 @@ def buscar_horarios_ocupados(barbeiro, data):
 
 
 def horarios_livres(barbeiro, data, duracao):
-    # lista de strings ['08:00', '08:30'...]
+    duracao = int(duracao)
+    if duracao <= 0:
+        raise ValueError('A duração precisa ser maior que zero.')
+
     todos = gerar_grade_horarios(data)
-    ocupados = buscar_horarios_ocupados(
-        barbeiro, data)   # lista de dicts do banco
+    regra = config_dias.get(data.weekday())
+    if not regra:
+        return []
+
+    fechamento = datetime.combine(
+        data.date() if isinstance(data, datetime) else data,
+        datetime.strptime(regra[1], '%H:%M').time()
+    )
+    todos = [
+        horario for horario in todos
+        if datetime.combine(
+            data.date() if isinstance(data, datetime) else data,
+            datetime.strptime(horario, '%H:%M').time()
+        ) + timedelta(minutes=duracao) <= fechamento
+    ]
+    data_consulta = data.date() if isinstance(data, datetime) else data
+    ocupados = buscar_horarios_ocupados(barbeiro, data_consulta)
 
     livres = todos.copy()  # copia a lista para não modificar o original
 
@@ -59,7 +87,7 @@ def horarios_livres(barbeiro, data, duracao):
             novo_horario = datetime.strptime(horario, '%H:%M').replace(
                 year=data.year, month=data.month, day=data.day)
             fim_novo = novo_horario + timedelta(minutes=int(duracao))
-            if (novo_horario >= inicio_existente and novo_horario < fim_existente) or (fim_novo > inicio_existente and novo_horario < inicio_existente):
+            if novo_horario < fim_existente and fim_novo > inicio_existente:
                 if horario in livres:
                     livres.remove(horario)
     return livres

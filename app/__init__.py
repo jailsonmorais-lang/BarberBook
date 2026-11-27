@@ -1,11 +1,15 @@
 from flask import Flask
 from werkzeug.middleware.proxy_fix import ProxyFix
-from jinja2 import StrictUndefined
+from flask import jsonify, request, session
+import hmac
 import os
+import secrets
+from dotenv import load_dotenv
 
 
 def create_app():
-    if os.getenv('FLASK_ENV') != 'production':
+    load_dotenv()
+    if os.getenv('FLASK_DEBUG') == '1':
         os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
         os.environ['OAUTHLIB_RELAX_TOKEN_SCOPE'] = '1'
 
@@ -24,7 +28,35 @@ def create_app():
         x_prefix=1
     )
     app.config['PREFERRED_URL_SCHEME'] = 'https'
-    app.secret_key = os.getenv('SECRET_KEY')
+    secret_key = os.getenv('SECRET_KEY')
+    if not secret_key:
+        raise RuntimeError('A variável SECRET_KEY precisa estar configurada.')
+    app.secret_key = secret_key
+    app.config.update(
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE='Lax',
+        SESSION_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production'
+    )
+
+    @app.before_request
+    def protect_state_changing_requests():
+        if '_csrf_token' not in session:
+            session['_csrf_token'] = secrets.token_urlsafe(32)
+
+        if request.method in {'POST', 'PUT', 'PATCH', 'DELETE'}:
+            token_recebido = (
+                request.headers.get('X-CSRF-Token')
+                or request.form.get('csrf_token')
+            )
+            token_sessao = session.get('_csrf_token', '')
+            if not token_recebido or not hmac.compare_digest(token_recebido, token_sessao):
+                return jsonify({'erro': 'Token de segurança inválido. Atualize a página e tente novamente.'}), 400
+
+    @app.context_processor
+    def fornecer_token_csrf():
+        if '_csrf_token' not in session:
+            session['_csrf_token'] = secrets.token_urlsafe(32)
+        return {'csrf_token': session['_csrf_token']}
 
     # Importa as rotas (Isso evita erros de importação circular)
     from .clientes_routes import cliente_routes

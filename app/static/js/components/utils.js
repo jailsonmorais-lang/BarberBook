@@ -5,9 +5,17 @@ const regexNome = /^[A-Za-zÀ-ÿ\s]+$/
 
 /* FUNÇÃO QUE MOSTRA MENSAGENS DE ERROS COM ESTILIZAÇÃO */
 function mostrarMensagem(elemento, texto) {
-    elemento.innerHTML = texto
+    elemento.textContent = texto
     elemento.style.textShadow = '0 1px 20px rgba(237, 58, 58, 0.9)'
     elemento.style.color = 'white'
+}
+
+function csrfHeaders(headers = {}) {
+    const metaToken = document.querySelector('meta[name="csrf-token"]')
+    return {
+        ...headers,
+        'X-CSRF-Token': metaToken ? metaToken.content : ''
+    }
 }
 
 

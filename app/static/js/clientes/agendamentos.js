@@ -76,31 +76,38 @@ botoesCorte.forEach((botao) => {
         evento.preventDefault()
         const corteClicado = botao.getAttribute('data-corte')
         corteSelecionado = cortes[corteClicado]
+        if (!corteSelecionado) {
+            return
+        }
 
         localStorage.setItem('corteSelecionado', JSON.stringify(corteSelecionado))
         window.location = '/agendamentos'
     })
 })
 if (document.getElementById('corte-nome')) {
-    corteSelecionado = JSON.parse(localStorage.getItem('corteSelecionado'))
+    try {
+        corteSelecionado = JSON.parse(localStorage.getItem('corteSelecionado'))
+    } catch (erro) {
+        console.error('Serviço selecionado inválido:', erro)
+    }
+    if (!corteSelecionado) {
+        window.location = '/dashboard'
+    } else {
     document.getElementById('corte-nome').textContent = corteSelecionado.nome
     document.getElementById('corte-descricao').textContent = corteSelecionado.descricao
     document.getElementById('corte-preco').textContent = corteSelecionado.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
     document.getElementById('corte-tempo').textContent = corteSelecionado.tempo
     document.getElementById('corte-imagem').src = corteSelecionado.imagem
-    const btnVoltarDashboard = document.querySelector('button#btn-voltar-dashboard').addEventListener('click', (evento) => {
-        window.location = '/dashboard'
-    })
-
     function buscarHorarios(barbeiro, data) {
         const duracao = corteSelecionado.tempo.split(' ')[0]
         const grade = document.getElementById('grade-horarios')
-        fetch(`/consulta-horarios?barbeiro=${barbeiro}&data=${data}&duracao=${duracao}`, {
+        const parametros = new URLSearchParams({ barbeiro, data, duracao })
+        fetch(`/consulta-horarios?${parametros}`, {
             method: 'GET',
         })
-            .then(resposta => resposta.json())
-            .then(dado => {
-                if (dado.erro) {
+            .then(resposta => resposta.json().then(dado => ({ resposta, dado })))
+            .then(({ resposta, dado }) => {
+                if (!resposta.ok || dado.erro) {
                     mostrarMensagem(respostaAgendamento, dado.erro)
                     console.log('Resposta do Backend:', dado)
                     grade.innerHTML = ''
@@ -121,6 +128,10 @@ if (document.getElementById('corte-nome')) {
                     })
                     console.log('Resposta do Backend:', dado)
                 }
+            })
+            .catch(error => {
+                console.error('Erro ao consultar horários:', error)
+                mostrarMensagem(respostaAgendamento, 'Não foi possível consultar os horários.')
             })
     }
 
@@ -145,10 +156,15 @@ if (document.getElementById('corte-nome')) {
         }
 
         const dadosBarbeiro = barbeiros[barbeiroSelecionado]
-
-        document.getElementById('barbeiro-nome').textContent = dadosBarbeiro.nome
-        document.getElementById('especialidade-corte').textContent = dadosBarbeiro.especialidade
-        document.getElementById('barbeiro-imagem').src = dadosBarbeiro.foto
+        if (dadosBarbeiro) {
+            document.getElementById('barbeiro-nome').textContent = dadosBarbeiro.nome
+            document.getElementById('especialidade-corte').textContent = dadosBarbeiro.especialidade
+            document.getElementById('barbeiro-imagem').src = dadosBarbeiro.foto
+        } else {
+            document.getElementById('barbeiro-nome').textContent = ''
+            document.getElementById('especialidade-corte').textContent = ''
+            document.getElementById('barbeiro-imagem').removeAttribute('src')
+        }
     })
 
     const botaoConfirmar = document.getElementById('btn-confirmar-agendamento')
@@ -170,7 +186,7 @@ if (document.getElementById('corte-nome')) {
         } else {
             const dados = {
                 nome_cliente: nomeCliente,
-                whatsapp: telefoneCliente,
+                whatsapp: telefoneCliente.replace(/\D/g, ''),
                 corte_nome: nomeCorte,
                 corte_descricao: corteSelecionado.descricao,
                 tempo_corte: corteSelecionado.tempo,
@@ -183,14 +199,14 @@ if (document.getElementById('corte-nome')) {
             console.log('Dados: ', dados)
             fetch('/agendamentos', {
                 method: 'POST',
-                headers: {
+                headers: csrfHeaders({
                     'Content-Type': 'application/json'
-                },
+                }),
                 body: JSON.stringify(dados)
             })
-                .then(response => response.json())
-                .then(dado => {
-                    if (dado.erro) {
+                .then(response => response.json().then(dado => ({ response, dado })))
+                .then(({ response, dado }) => {
+                    if (!response.ok || dado.erro) {
                         mostrarMensagem(respostaAgendamento, dado.erro)
                         console.log('Resposta do Backend:', dado);
                     } else {
@@ -207,4 +223,5 @@ if (document.getElementById('corte-nome')) {
                 });
         }
     })
+    }
 }

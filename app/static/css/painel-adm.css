@@ -20,7 +20,7 @@
     --blue: #6ea8df;
     --radius: 14px;
     --shadow: 0 12px 35px rgba(0, 0, 0, .22);
-    --transition:  .22s ease;
+    --transition: .22s ease;
 }
 
 .escondido {
@@ -49,7 +49,10 @@ body {
     line-height: 1.55;
 }
 
-button, input, select, textarea {
+button,
+input,
+select,
+textarea {
     font: inherit;
 }
 
@@ -298,12 +301,29 @@ a {
     font-weight: 700;
 }
 
-.card-agendamentos { border-top: 3px solid var(--gold); }
-.card-concluidos { border-top: 3px solid var(--green); }
-.card-cancelamentos { border-top: 3px solid var(--red); }
-.card-novos-clientes { border-top: 3px solid var(--blue); }
-.card-faturamento { border-top: 3px solid var(--gold-light); }
-.card-proximo { border-top: 3px solid #9a87d5; }
+.card-agendamentos {
+    border-top: 3px solid var(--gold);
+}
+
+.card-concluidos {
+    border-top: 3px solid var(--green);
+}
+
+.card-cancelamentos {
+    border-top: 3px solid var(--red);
+}
+
+.card-novos-clientes {
+    border-top: 3px solid var(--blue);
+}
+
+.card-faturamento {
+    border-top: 3px solid var(--gold-light);
+}
+
+.card-proximo {
+    border-top: 3px solid #9a87d5;
+}
 
 /* Botões */
 .btn {
@@ -385,7 +405,10 @@ a {
     border-color: rgba(54, 179, 126, .2);
 }
 
-.btn-concluir:hover { background: #23875c; color: #fff; }
+.btn-concluir:hover {
+    background: #23875c;
+    color: #fff;
+}
 
 .btn-cancelar,
 .btn-desativar {
@@ -395,7 +418,10 @@ a {
 }
 
 .btn-cancelar:hover,
-.btn-desativar:hover { background: #b94e4e; color: #fff; }
+.btn-desativar:hover {
+    background: #b94e4e;
+    color: #fff;
+}
 
 .btn-historico {
     color: #a9cef2;
@@ -403,7 +429,10 @@ a {
     border-color: rgba(110, 168, 223, .2);
 }
 
-.btn-historico:hover { background: #3d76a9; color: #fff; }
+.btn-historico:hover {
+    background: #3d76a9;
+    color: #fff;
+}
 
 .btn-editar {
     color: var(--gold-light);
@@ -411,7 +440,10 @@ a {
     border-color: rgba(214, 173, 98, .2);
 }
 
-.btn-editar:hover { background: var(--gold-dark); color: #fff; }
+.btn-editar:hover {
+    background: var(--gold-dark);
+    color: #fff;
+}
 
 /* Formulários e campos */
 .form-filtro-data,
@@ -494,6 +526,28 @@ textarea.input {
     padding-top: 3px;
 }
 
+.horarios-balcao {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.horario-balcao {
+    min-height: 40px;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.horario-balcao:hover,
+.horario-balcao-selecionado {
+    color: #17130b;
+    background: var(--gold);
+    border-color: var(--gold-light);
+}
+
 /* Tabelas */
 .tabela-container {
     width: 100%;
@@ -555,7 +609,7 @@ textarea.input {
     white-space: nowrap;
 }
 
-.col-acoes .btn + .btn {
+.col-acoes .btn+.btn {
     margin-left: 4px;
 }
 
@@ -605,8 +659,15 @@ textarea.input {
 
 /* Animação discreta ao carregar */
 @keyframes aparecer {
-    from { opacity: 0; transform: translateY(9px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(9px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Responsividade */
@@ -642,9 +703,13 @@ textarea.input {
         padding: 14px 16px;
     }
 
-    .logo { font-size: 1.15rem; }
+    .logo {
+        font-size: 1.15rem;
+    }
 
-    .menu-lista { gap: 2px; }
+    .menu-lista {
+        gap: 2px;
+    }
 
     .menu-link {
         padding: 9px 10px;
@@ -652,7 +717,9 @@ textarea.input {
         white-space: nowrap;
     }
 
-    .usuario-nome { font-size: .78rem; }
+    .usuario-nome {
+        font-size: .78rem;
+    }
 
     .conteudo {
         padding: 22px 12px 45px;
@@ -704,17 +771,294 @@ textarea.input {
         flex: 1;
     }
 
-    .titulo-principal { font-size: 1.65rem; }
-    .titulo-secao { font-size: 1.25rem; }
+    .titulo-principal {
+        font-size: 1.65rem;
+    }
+
+    .titulo-secao {
+        font-size: 1.25rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
+
     *,
     *::before,
     *::after {
         scroll-behavior: auto !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* ===== MODAL DE CANCELAMENTO DE AGENDAMENTO ===== */
+
+#modal-cancelar-agendamento {
+    width: 380px;
+    max-width: 90%;
+    padding: 30px;
+    border: 1px solid #c9a227;
+    border-radius: 12px;
+    background-color: #1c1c1c;
+    color: #f5f5f5;
+    text-align: center;
+    box-shadow: 0 0 25px rgba(201, 162, 39, 0.2);
+    margin: auto;
+}
+
+/* Fundo atrás do modal */
+#modal-cancelar-agendamento::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(3px);
+}
+
+/* Título */
+#modal-cancelar-agendamento h3 {
+    color: #c9a227;
+    font-size: 1.3rem;
+    margin-bottom: 25px;
+}
+
+/* ===== BOTÕES ===== */
+
+#modal-cancelar-agendamento button {
+    padding: 10px 20px;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s ease;
+    margin: 5px;
+}
+
+/* Botão SIM - confirmar cancelamento */
+.btn-confirmar-cancelamento {
+    background-color: #8b1e1e;
+    color: #fff;
+    border: 1px solid #a52a2a;
+}
+
+.btn-confirmar-cancelamento:hover {
+    background-color: #b22222;
+    box-shadow: 0 0 10px rgba(178, 34, 34, 0.4);
+    transform: translateY(-2px);
+}
+
+/* Botão NÃO - fechar modal */
+.btn-recusar-cancelamento {
+    background-color: transparent;
+    color: #c9a227;
+    border: 1px solid #c9a227;
+}
+
+.btn-recusar-cancelamento:hover {
+    background-color: #c9a227;
+    color: #1c1c1c;
+    box-shadow: 0 0 10px rgba(201, 162, 39, 0.3);
+    transform: translateY(-2px);
+}
+
+/* Botão desativado durante requisição */
+.btn-confirmar-cancelamento:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Responsividade */
+@media (max-width: 480px) {
+    #modal-cancelar-agendamento {
+        width: 90%;
+        padding: 22px;
+    }
+
+    #modal-cancelar-agendamento h3 {
+        font-size: 1.1rem;
+    }
+
+    #modal-cancelar-agendamento button {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+
+/* BARBERBOOK — Modal editar cliente | complemento ao painel.css */
+.modal-editar-cliente {
+    width: min(460px, calc(100% - 32px));
+    max-width: 460px;
+    padding: 0;
+    color: var(--text, #f4f1e9);
+    background: linear-gradient(145deg, #252930, #1a1c21);
+    border: 1px solid rgba(214, 173, 98, .28);
+    border-top: 2px solid var(--gold, #d6ad62);
+    border-radius: 16px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, .55);
+    overflow: hidden;
+}
+
+#modal-editar-cliente::backdrop {
+    background: rgba(5, 6, 8, .76);
+    backdrop-filter: blur(5px);
+    animation: modal-fundo .2s ease both;
+}
+
+#modal-editar-cliente[open] {
+    animation: modal-entrar .24s ease both;
+}
+
+#form-editar-cliente {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: clamp(22px, 4vw, 30px);
+}
+
+#form-editar-cliente h3 {
+    margin: 0 0 12px;
+    padding-bottom: 14px;
+    color: var(--gold-light, #f0cf8a);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+#form-editar-cliente label {
+    margin-top: 5px;
+    color: #dedbd4;
+    font-size: .86rem;
+    font-weight: 650;
+}
+
+#form-editar-cliente .input {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    color: var(--text, #f4f1e9);
+    background: #15171b;
+    border: 1px solid #3a3f48;
+    border-radius: 9px;
+    outline: none;
+    transition: border-color .22s ease, box-shadow .22s ease, background .22s ease;
+}
+
+#form-editar-cliente .input:hover {
+    border-color: #626873;
+    background: #191c21;
+}
+
+#form-editar-cliente .input:focus {
+    border-color: var(--gold, #d6ad62);
+    background: #191c21;
+    box-shadow: 0 0 0 3px rgba(214, 173, 98, .13);
+}
+
+#form-editar-cliente .input::placeholder {
+    color: #777c84;
+}
+
+#retorno-editar-cliente {
+    display: none;
+    margin: 5px 0 3px;
+}
+
+#retorno-editar-cliente:not(:empty) {
+    display: block;
+    padding: 11px 13px;
+    color: #f0a5a5;
+    background: rgba(228, 107, 107, .1);
+    border: 1px solid rgba(228, 107, 107, .25);
+    border-radius: 8px;
+    font-size: .84rem;
+    line-height: 1.45;
+}
+
+#form-editar-cliente button {
+    width: 100%;
+    margin-top: 5px;
+}
+
+#form-editar-cliente .btn-destaque {
+    color: #17130b;
+    background: linear-gradient(135deg, var(--gold-light, #f0cf8a), var(--gold, #d6ad62));
+    border: 1px solid rgba(255, 226, 171, .3);
+    box-shadow: 0 5px 16px rgba(214, 173, 98, .14);
+    transition: transform .22s ease, box-shadow .22s ease, filter .22s ease;
+}
+
+#form-editar-cliente .btn-destaque:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 8px 22px rgba(214, 173, 98, .24);
+    transform: translateY(-2px);
+}
+
+#form-editar-cliente .btn-secundario {
+    color: #e1e2e4;
+    background: #30343c;
+    border: 1px solid rgba(255, 255, 255, .08);
+    transition: background .22s ease, border-color .22s ease, transform .22s ease;
+}
+
+#form-editar-cliente .btn-secundario:hover {
+    background: #3a404a;
+    border-color: rgba(214, 173, 98, .3);
+    transform: translateY(-1px);
+}
+
+#form-editar-cliente button:focus-visible {
+    outline: 2px solid var(--gold-light, #f0cf8a);
+    outline-offset: 3px;
+}
+
+@keyframes modal-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(.98)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1)
+    }
+}
+
+@keyframes modal-fundo {
+    from {
+        opacity: 0
+    }
+
+    to {
+        opacity: 1
+    }
+}
+
+@media (max-width:520px) {
+    #modal-editar-cliente {
+        width: calc(100% - 24px);
+        border-radius: 13px;
+    }
+
+    #form-editar-cliente {
+        padding: 22px 18px;
+        gap: 9px;
+    }
+
+    #form-editar-cliente h3 {
+        font-size: 1.3rem;
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+
+    #modal-editar-cliente[open],
+    #modal-editar-cliente::backdrop {
+        animation: none;
+    }
+
+    #form-editar-cliente *,
+    #modal-editar-cliente {
         transition-duration: .01ms !important;
     }
 }

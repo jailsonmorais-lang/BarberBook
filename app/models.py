@@ -7,34 +7,39 @@ class Database:
         self.connection = None
 
     def conectar(self):
-        try:
-            self.connection = mysql.connector.connect(
-                host=DB_HOST,
-                user=DB_USER,
-                password=DB_PASSWORD,
-                database=DB_DATABASE,
-                port=DB_PORT
-            )
-            print('✅ Conexão com o banco estabelecida com sucesso!')
-            return self.connection
-        except mysql.connector.Error as erro:
-            print(f'❌ Erro de segurança/conexão: {erro}')
-            return None
+        self.connection = mysql.connector.connect(
+            host=DB_HOST,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=DB_DATABASE,
+            port=DB_PORT
+        )
+        print('Conexão com o banco estabelecida com sucesso!')
+        return self.connection
         
     def obter_dados(self, query, valores=None):
         if not self.connection or not self.connection.is_connected():
             self.conectar()
         escreva = self.connection.cursor(dictionary=True)
-        escreva.execute(query, valores)
-        return escreva.fetchall()
+        try:
+            escreva.execute(query, valores)
+            return escreva.fetchall()
+        finally:
+            escreva.close()
     
     def executar_query(self, query, valores=None):
         if not self.connection or not self.connection.is_connected():
             self.conectar()
         escreva = self.connection.cursor()
-        escreva.execute(query, valores)
-        self.connection.commit()
-        return escreva.lastrowid if escreva.lastrowid else True
+        try:
+            escreva.execute(query, valores)
+            self.connection.commit()
+            return escreva.lastrowid or escreva.rowcount
+        except Exception:
+            self.connection.rollback()
+            raise
+        finally:
+            escreva.close()
 
 db = Database()
     

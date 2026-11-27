@@ -1,16 +1,20 @@
 import resend
 import os
+import logging
+
+logger = logging.getLogger(__name__)
 
 
 def enviar_email(destinatario, codigo):
-    print(f'Enviado para: {destinatario}')
     try:
+        if not os.getenv('RESEND_API_KEY'):
+            raise RuntimeError('RESEND_API_KEY não está configurada.')
         resend.api_key = os.getenv('RESEND_API_KEY')
 
         resend.Emails.send({
             'from': 'onboarding@resend.dev',
             'to': destinatario,
-            'subject': 'Recuperação de senha aplicatico Barbershop',
+            'subject': 'Recuperação de senha - Barbearia Morais',
             'text': f'''Olá!
 
             Recebemos uma solicitação de recuperação de senha para sua conta na Barbearia Morais.
@@ -30,5 +34,5 @@ def enviar_email(destinatario, codigo):
         return True
 
     except Exception as erro:
-        print(f'Erro ao enviar email: {erro}')
+        logger.exception('Erro ao enviar email de recuperação')
         return False
