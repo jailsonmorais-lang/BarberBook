@@ -3,23 +3,37 @@ const senha = document.querySelector('input#password-adm')
 const retornoAdm = document.querySelector('div#retorno-adm')
 const formLoginAdm = document.querySelector('#form-login-adm')
 
+function mostrarRetornoAdm(texto, tipo = 'erro') {
+    retornoAdm.textContent = texto
+    retornoAdm.classList.toggle('mensagem-sucesso', tipo === 'sucesso')
+    retornoAdm.classList.toggle('mensagem-erro', tipo !== 'sucesso')
+}
+
+function limparRetornoAdm() {
+    retornoAdm.textContent = ''
+    retornoAdm.classList.remove('mensagem-erro', 'mensagem-sucesso')
+}
+
 if (formLoginAdm) {
+    formLoginAdm.addEventListener('input', limparRetornoAdm)
+
     formLoginAdm.addEventListener('submit', (evento) => {
         evento.preventDefault()
-        if (email.value.length == 0) {
-            alert('Campo de Email obrigatório')
+        limparRetornoAdm()
+        if (email.value.trim().length === 0) {
+            mostrarRetornoAdm('Campo de Email obrigatório')
         } else if (!regexEmail.test(email.value)) {
-            mostrarMensagem(retornoAdm, 'email invalido!')
+            mostrarRetornoAdm('Email inválido.')
         } else if (senha.value.length < 8) {
-            mostrarMensagem(retornoAdm, 'A senha deve conter pelo menos 8 caracteres')
+            mostrarRetornoAdm('A senha deve conter pelo menos 8 caracteres.')
         } else if (!/[A-Z]/.test(senha.value)) {
-            mostrarMensagem(retornoAdm, 'A senha deve conter pelo menos uma letra maiúscula');
+            mostrarRetornoAdm('A senha deve conter pelo menos uma letra maiúscula.')
         } else if (!/[a-z]/.test(senha.value)) {
-            mostrarMensagem(retornoAdm, 'A senha deve conter pelo menos uma letra minúscula');
+            mostrarRetornoAdm('A senha deve conter pelo menos uma letra minúscula.')
         } else if (!/\d/.test(senha.value)) {
-            mostrarMensagem(retornoAdm, 'A senha deve conter pelo menos um caracter numérico');
+            mostrarRetornoAdm('A senha deve conter pelo menos um caractere numérico.')
         } else if (!/[^A-Za-z0-9]/.test(senha.value)) {
-            mostrarMensagem(retornoAdm, 'A senha deve conter pelo menos um caracter especial');
+            mostrarRetornoAdm('A senha deve conter pelo menos um caractere especial.')
         } else {
             const dadosParaLogin = {
                 email: email.value,
@@ -35,9 +49,9 @@ if (formLoginAdm) {
                 .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
                 .then(({ resposta, dados }) => {
                     if (!resposta.ok || dados.erro) {
-                        retornoAdm.textContent = dados.erro || 'Não foi possível fazer login.'
+                        mostrarRetornoAdm(dados.erro || 'Não foi possível fazer login.')
                     } else {
-                        mostrarMensagem(retornoAdm, 'Login realizado com sucesso!')
+                        mostrarRetornoAdm('Login realizado com sucesso!', 'sucesso')
                         setTimeout(() => {
                             window.location = '/painel'
                         }, 1500)
@@ -45,7 +59,7 @@ if (formLoginAdm) {
                 })
                 .catch(erro => {
                     console.error('Erro:', erro)
-                    retornoAdm.textContent = 'Erro ao realizar o login.'
+                    mostrarRetornoAdm('Erro ao realizar o login.')
                 })
         }
     })

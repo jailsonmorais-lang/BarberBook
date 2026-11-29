@@ -13,7 +13,6 @@
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
                     loading="lazy">
-                <img src="/app/static/assets/email.svg" alt="email" class="icone">
                 <input type="email" name="email-login-adm" id="email-login-adm" placeholder="exemplo@exemplo.com"
                     autocomplete="email" required>
             </div>
@@ -21,13 +20,12 @@
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="senha-login" class="icone"
                     loading="lazy">
-                <img src="/app/static/assets/password.svg" alt="password" class="icone">
                 <input type="password" name="password-adm" id="password-adm" placeholder="**********"
                     autocomplete="current-password" required>
-                <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login">
+                <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login"
+                    aria-label="Mostrar senha" aria-pressed="false">
                     <img src="{{ url_for('static', filename='assets/olho-fechado.svg') }}" alt="mostrar senha"
                         id="icone-olho-login" class="icone" loading="lazy">
-                    <img src="/app/static/assets/olho-fechado.svg" alt="olho fechado" class="icone">
                 </button>
             </div>
             <div class="regras-senha">
@@ -40,9 +38,7 @@
                     <li>1 caracter especial</li>
                 </ul>
             </div>
-            <div id="retorno-adm" class="erro">
-
-            </div>
+            <div id="retorno-adm" class="feedback-login" role="status" aria-live="polite"></div>
 
             <div class="botao-login">
                 <button id="btn-login-adm" type="submit">Login</button>

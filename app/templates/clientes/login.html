@@ -42,9 +42,7 @@
                         <p>Não tem conta? <a href="{{ url_for('cliente.pagina_cadastro') }}">Cadastre-se</a></p>
                         <a href="{{ url_for('cliente.pagina_recuperar_senha') }}">Esqueci a senha</a>
                     </div>
-                    <div id="erro-login" class="erro">
-
-                    </div>
+                    <div id="erro-login" class="erro feedback-login" role="status" aria-live="polite"></div>
                     <div id="login-google">
                         <a class="sparkle-button" href="/login/google">
                             <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
@@ -63,5 +61,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/clientes/login.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/clientes/login.js') }}?v=202611291725" defer></script>
 {% endblock %}

@@ -441,8 +441,58 @@ textarea::placeholder {
 }
 
 .botao-login button {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
-    min-height: 48px;
+    min-height: 50px;
+    overflow: hidden;
+    padding: 12px 20px;
+    color: #17130b;
+    background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
+    border: 1px solid rgba(255, 226, 171, 0.35);
+    border-radius: 9px;
+    box-shadow: var(--sombra-dourada);
+    cursor: pointer;
+    font-size: 0.94rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: transform var(--transicao), background var(--transicao),
+        box-shadow var(--transicao), filter var(--transicao);
+}
+
+.botao-login button::before {
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    content: "";
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+}
+
+.botao-login button:hover {
+    background: linear-gradient(135deg, #f7d99d, #e0b86e);
+    box-shadow: 0 10px 27px rgba(214, 173, 98, 0.27);
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+}
+
+.botao-login button:hover::before {
+    left: 130%;
+}
+
+.botao-login button:active {
+    transform: translateY(0);
+}
+
+.botao-login button:focus-visible {
+    outline: 2px solid var(--dourado-claro);
+    outline-offset: 4px;
 }
 
 button {
@@ -483,6 +533,34 @@ button:disabled {
     padding: 10px 0 15px 0;
     align-items: center;
     justify-content: center;
+}
+
+#erro-login.feedback-login {
+    display: none;
+    margin: 0 0 15px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    text-align: left;
+}
+
+#erro-login.feedback-login:not(:empty) {
+    display: block;
+    padding: 11px 13px;
+}
+
+#erro-login.feedback-login.mensagem-erro:not(:empty) {
+    color: #f0a5a5;
+    background: rgba(228, 107, 107, 0.1);
+    border: 1px solid rgba(228, 107, 107, 0.3);
+}
+
+#erro-login.feedback-login.mensagem-sucesso:not(:empty) {
+    color: #a7e4c2;
+    background: rgba(54, 179, 126, 0.12);
+    border: 1px solid rgba(54, 179, 126, 0.32);
 }
 
 #cadastreSe {

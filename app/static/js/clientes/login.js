@@ -4,23 +4,37 @@ const senha = document.querySelector('input#password-login')              /* Sen
 const respostaLogin = document.querySelector('div#erro-login')            /* div para mostrar reposta no momento do login */
 const formLogin = document.querySelector('#form-login')
 
+function mostrarRespostaLogin(texto, tipo = 'erro') {
+    respostaLogin.textContent = texto
+    respostaLogin.classList.toggle('mensagem-sucesso', tipo === 'sucesso')
+    respostaLogin.classList.toggle('mensagem-erro', tipo !== 'sucesso')
+}
+
+function limparRespostaLogin() {
+    respostaLogin.textContent = ''
+    respostaLogin.classList.remove('mensagem-erro', 'mensagem-sucesso')
+}
+
 if (formLogin) {
+    formLogin.addEventListener('input', limparRespostaLogin)
+
     formLogin.addEventListener('submit', (evento) => {
         evento.preventDefault()
-        if (email.value.length == 0) {
-            alert('Campo de Email obrigatório')
+        limparRespostaLogin()
+        if (email.value.trim().length === 0) {
+            mostrarRespostaLogin('Campo de Email obrigatório')
         } else if (!regexEmail.test(email.value)) {
-            mostrarMensagem(respostaLogin, 'Email invalido!')
+            mostrarRespostaLogin('Email inválido.')
         } else if (senha.value.length < 8) {
-            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos 8 caracteres')
+            mostrarRespostaLogin('A senha deve conter pelo menos 8 caracteres.')
         } else if (!/[A-Z]/.test(senha.value)) {
-            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos uma letra maiúscula');
+            mostrarRespostaLogin('A senha deve conter pelo menos uma letra maiúscula.')
         } else if (!/[a-z]/.test(senha.value)) {
-            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos uma letra minúscula');
+            mostrarRespostaLogin('A senha deve conter pelo menos uma letra minúscula.')
         } else if (!/\d/.test(senha.value)) {
-            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos um caracter numérico');
+            mostrarRespostaLogin('A senha deve conter pelo menos um caractere numérico.')
         } else if (!/[^A-Za-z0-9]/.test(senha.value)) {
-            mostrarMensagem(respostaLogin, 'A senha deve conter pelo menos um caracter especial');
+            mostrarRespostaLogin('A senha deve conter pelo menos um caractere especial.')
         } else {
             const dadosParaLogin = {
                 email: email.value,
@@ -36,9 +50,9 @@ if (formLogin) {
                 .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
                 .then(({ resposta, dados }) => {
                     if (!resposta.ok || dados.erro) {
-                        respostaLogin.textContent = dados.erro || 'Não foi possível fazer login.'
+                        mostrarRespostaLogin(dados.erro || 'Não foi possível fazer login.')
                     } else {
-                        mostrarMensagem(respostaLogin, 'Login realizado com sucesso!')
+                        mostrarRespostaLogin('Login realizado com sucesso!', 'sucesso')
                         setTimeout(() => {
                             window.location = '/dashboard'
                         }, 2000)
@@ -46,7 +60,7 @@ if (formLogin) {
                 })
                 .catch(erro => {
                     console.error('Erro ao fazer login:', erro)
-                    respostaLogin.textContent = 'Erro de conexão. Tente novamente.'
+                    mostrarRespostaLogin('Erro de conexão. Tente novamente.')
                 })
         }
     })

@@ -79,12 +79,18 @@ body:has(.div-section) section {
 }
 .logar .icone {
   flex: 0 0 auto; width: 19px; height: 19px; margin-left: 15px;
-  object-fit: contain; opacity: .78;
+  object-fit: contain; opacity: .82;
+  filter: brightness(0) saturate(100%) invert(77%) sepia(33%) saturate(657%)
+          hue-rotate(355deg) brightness(94%) contrast(88%);
   transition: opacity var(--transition), filter var(--transition);
 }
-/* O HTML possui uma segunda imagem duplicada com caminho absoluto. */
-.logar > img.icone:nth-of-type(2) { display: none; }
-.logar:focus-within > .icone { opacity: 1; filter: brightness(1.25); }
+.logar:focus-within > img.icone { opacity: 1; }
+.logar .btn-mostrar-senha .icone {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  opacity: .82;
+}
 
 .logar input {
   width: 100%; min-width: 0; height: 50px; padding: 0 14px;
@@ -121,10 +127,28 @@ body:has(.div-section) section {
 .regras-senha li { margin: 4px 0; padding-left: 2px; }
 .regras-senha li::marker { color: var(--gold); }
 
-.erro { display: block; margin: 0 0 15px; color: #f0a5a5; font-size: .84rem; line-height: 1.45; }
-.erro:not(:empty) {
-  padding: 11px 13px; background: rgba(228,107,107,.1);
-  border: 1px solid rgba(228,107,107,.25); border-radius: 8px;
+#retorno-adm.feedback-login {
+  display: none;
+  margin: 0 0 15px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  font-size: .84rem;
+  line-height: 1.45;
+}
+#retorno-adm.feedback-login:not(:empty) {
+  display: block;
+  padding: 11px 13px;
+}
+#retorno-adm.feedback-login.mensagem-erro:not(:empty) {
+  color: #f0a5a5;
+  background: rgba(228,107,107,.1);
+  border: 1px solid rgba(228,107,107,.3);
+}
+#retorno-adm.feedback-login.mensagem-sucesso:not(:empty) {
+  color: #a7e4c2;
+  background: rgba(54,179,126,.12);
+  border: 1px solid rgba(54,179,126,.32);
 }
 
 .botao-login { width: 100%; margin-top: 7px; }

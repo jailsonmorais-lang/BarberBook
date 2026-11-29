@@ -32,13 +32,18 @@ function configurarBotaoMostrarSenha(botaoSeletor, inputSeletor, imgSeletor) {
         if (input.type === 'password') {
             input.type = 'text'
             imagem.src = '/static/assets/olho-aberto.svg'
+            botao.setAttribute('aria-label', 'Ocultar senha')
+            botao.setAttribute('aria-pressed', 'true')
         } else {
             input.type = 'password'
             imagem.src = '/static/assets/olho-fechado.svg'
+            botao.setAttribute('aria-label', 'Mostrar senha')
+            botao.setAttribute('aria-pressed', 'false')
         }
     })
 }
 configurarBotaoMostrarSenha('#btn-mostrar-senha-login', '#password-login', '#icone-olho-login')
+configurarBotaoMostrarSenha('#btn-mostrar-senha-login', '#password-adm', '#icone-olho-login')
 configurarBotaoMostrarSenha('#btn-mostrar-senha-cadastro', '#password-criar', '#icone-olho-criar')
 configurarBotaoMostrarSenha('#btn-mostrar-senha-confirmar', '#password-confirmar', '#icone-olho-confirmar')
 configurarBotaoMostrarSenha('#btn-mostrar-nova-senha', '#nova-senha', '#icone-olho-nova-senha')

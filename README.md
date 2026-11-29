@@ -37,7 +37,7 @@ O sistema foi desenvolvido do zero, com foco em regras de negócio reais e exper
 - Validação inteligente de sobreposição parcial — ex: um corte de 45 min às 08h00 bloqueia também horários que colidiriam com um agendamento às 08h30
 
 ### 🔒 Regras de Negócio
-- Cancelamento de agendamento com validação de **antecedência mínima de 2 horas**
+- Cancelamento de agendamento com validação de **sem prazo de cancelamento**
 - Confirmação do agendamento com card detalhado (serviço, barbeiro, data, horário e preço)
 
 ### 📊 Dashboard do Barbeiro *(em desenvolvimento)*
