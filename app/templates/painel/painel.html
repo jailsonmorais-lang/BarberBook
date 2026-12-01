@@ -16,7 +16,7 @@
                 <li><a href="#agenda" class="menu-link">Agenda do Dia</a></li>
                 <li><a href="#novo-agendamento" class="menu-link">Novo Agendamento</a></li>
                 <li><a href="#clientes" class="menu-link">Clientes</a></li>
-                <li><a href="#servicos" class="menu-link">Serviços</a></li>
+                <!-- <li><a href="#servicos" class="menu-link">Serviços</a></li> -->
             </ul>
         </nav>
 
@@ -51,13 +51,14 @@
             </div>
 
             <div class="card card-novos-clientes">
-                <h3 class="card-titulo">Novos clientes</h3>
-                <p class="card-numero">0</p>
+                <h3 class="card-titulo">Novos clientes este mês</h3>
+                <p class="card-numero">{{ total_novos_clientes }}</p>
             </div>
 
             <div class="card card-faturamento">
                 <h3 class="card-titulo">Faturamento previsto do dia</h3>
-                <p class="card-numero"> {{ "R$ %.2f"|format (faturamento_previsto) }}</p>
+                <p class="card-numero"> {{ "R$ %.2f"|format (faturamento_previsto) }} </p>
+                <span>{{ data_filtro.strftime('%d/%m/%Y') }}</span>
             </div>
 
             <div class="card card-proximo">

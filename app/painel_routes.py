@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, render_template, request, jsonify, session, redirect, url_for
+from flask import Blueprint, abort, app, render_template, request, jsonify, session, redirect, url_for
 from app.models import db
 from app.agenda_service import BARBEIROS, SERVICOS, config_dias, gerar_grade_horarios
 from datetime import datetime, timedelta
@@ -6,7 +6,6 @@ import pytz
 import bcrypt
 import logging
 import re
-
 
 adm_routes = Blueprint('adm', __name__)
 logger = logging.getLogger(__name__)
@@ -113,6 +112,7 @@ def painel_dashboard():
     '''
 
     valores_agendamentos = [data_filtro]
+    data_referencia = data_filtro if data_filtro else hoje
 
     if barbeiro_nome:
         agendamentos += ' AND barbeiro = %s'
@@ -160,16 +160,20 @@ def painel_dashboard():
     FROM agendamentos
     WHERE DATE(data_hora) = %s AND status = 'cancelado'
     '''
+
     busca_agendamentos_cancelados = db.obter_dados(
-        agendamentos_cancelados, (hoje,))
+        agendamentos_cancelados, (data_referencia,))
     total_cancelados = busca_agendamentos_cancelados[0]['total']
 
     faturamento_previsto = '''
     SELECT COALESCE(SUM(corte_preco), 0) AS total
     FROM agendamentos
-    WHERE DATE(data_hora) = %s AND status <> 'cancelado'
+    WHERE DATE(data_hora) = %s 
+        AND status <> 'cancelado'
     '''
-    busca_faturamento_previsto = db.obter_dados(faturamento_previsto, (hoje,))
+
+    busca_faturamento_previsto = db.obter_dados(
+        faturamento_previsto, (data_referencia,))
     total_previsto = busca_faturamento_previsto[0]['total']
 
     proximo_cliente = '''
@@ -209,6 +213,16 @@ def painel_dashboard():
     '''
     buscar_dados_clientes = db.obter_dados(lista_clientes, (agora,))
 
+    novos_clientes_mes = '''
+    SELECT COUNT(*) AS total_novos_clientes
+    FROM usuarios
+    WHERE tipo = 'cliente'
+    AND DATE_FORMAT(data_criacao, 'Y-%m') = DATE_FORMAT(%s, 'Y-%m')
+    '''
+    buscar_novos_clientes_mes = db.obter_dados(
+        novos_clientes_mes, (data_referencia,))
+    total_novos_clientes = buscar_novos_clientes_mes[0]['total_novos_clientes']
+
     return render_template('painel/painel.html',
                            agendamentos=resultado,
                            data_filtro=data_filtro,
@@ -219,7 +233,8 @@ def painel_dashboard():
                            faturamento_previsto=total_previsto,
                            proximo_cliente=buscar_proximos_clientes,
                            usuarios=buscar_dados_clientes,
-                           data_hoje=data_atual
+                           data_hoje=data_atual,
+                           total_novos_clientes=total_novos_clientes
                            )
 
 # ROTA PARA ATUALIZAR DADOS DOS CLIENTES
