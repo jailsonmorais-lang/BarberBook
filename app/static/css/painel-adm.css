@@ -297,6 +297,7 @@ a {
 }
 
 .proximo-horario {
+    padding: 5px 10px 0 10px;
     color: var(--gold-light);
     font-weight: 700;
 }

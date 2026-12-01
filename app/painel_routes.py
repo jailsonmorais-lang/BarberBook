@@ -92,13 +92,35 @@ def painel_dashboard():
     data_atual = datetime.now(fuso_brasilia).strftime('%d/%m/%Y')
     agora = datetime.now(fuso_brasilia).replace(tzinfo=None)
 
+    data_recebida = request.args.get('data')
+    barbeiro_id = request.args.get('barbeiro')
+
+    try:
+        data_filtro = (datetime.strptime(
+            data_recebida, '%Y-%m-%d').date() if data_recebida else hoje)
+    except ValueError:
+        abort(400)
+
+    if barbeiro_id and barbeiro_id not in BARBEIROS:
+        abort(400)
+    barbeiro_nome = BARBEIROS.get(barbeiro_id) if barbeiro_id else None
+
     agendamentos = '''
-    SELECT id, nome_cliente, whatsapp, corte_nome, tempo_corte, corte_preco, barbeiro, data_hora, status
+    SELECT id, nome_cliente, whatsapp, corte_nome, tempo_corte,
+           corte_preco, barbeiro, data_hora, status
     FROM agendamentos
     WHERE DATE(data_hora) = %s
-    ORDER BY data_hora
     '''
-    resultado = db.obter_dados(agendamentos, (hoje,))
+
+    valores_agendamentos = [data_filtro]
+
+    if barbeiro_nome:
+        agendamentos += ' AND barbeiro = %s'
+        valores_agendamentos.append(barbeiro_nome)
+
+    agendamentos += ' ORDER BY data_hora'
+    resultado = db.obter_dados(agendamentos, valores_agendamentos)
+
     for agendamento in resultado:
         if agendamento['status'] not in ('cancelado', 'concluido'):
             fim = agendamento['data_hora'] + agendamento['tempo_corte']
@@ -129,7 +151,8 @@ def painel_dashboard():
         )
     )
     '''
-    busca_total_concluidos = db.obter_dados(agendamentos_concluidos, (hoje, agora))
+    busca_total_concluidos = db.obter_dados(
+        agendamentos_concluidos, (hoje, agora))
     total_concluidos = busca_total_concluidos[0]['total']
 
     agendamentos_cancelados = '''
@@ -150,7 +173,7 @@ def painel_dashboard():
     total_previsto = busca_faturamento_previsto[0]['total']
 
     proximo_cliente = '''
-    SELECT nome_cliente, data_hora
+    SELECT nome_cliente, data_hora, barbeiro
     FROM agendamentos
     WHERE DATE(data_hora) = %s
     AND data_hora >= %s
@@ -188,6 +211,8 @@ def painel_dashboard():
 
     return render_template('painel/painel.html',
                            agendamentos=resultado,
+                           data_filtro=data_filtro,
+                           barbeiro_filtro=barbeiro_nome,
                            total_agendamentos=total_agendamentos,
                            total_concluidos=total_concluidos,
                            total_cancelados=total_cancelados,
@@ -198,6 +223,8 @@ def painel_dashboard():
                            )
 
 # ROTA PARA ATUALIZAR DADOS DOS CLIENTES
+
+
 @adm_routes.route('/adm-editar-cliente', methods=['POST'])
 def editar_cliente():
     try:
@@ -307,7 +334,8 @@ def cancelar_agendamento():
         SET status = 'cancelado'
         WHERE id = %s AND status = 'aguardando' AND data_hora > %s
         '''
-        resultado_sql = db.executar_query(sql_guardar_dados, (agendamento_id, agora))
+        resultado_sql = db.executar_query(
+            sql_guardar_dados, (agendamento_id, agora))
 
         if resultado_sql:
             return jsonify({'mensagem': 'Agendamento cancelado com sucesso'}), 200

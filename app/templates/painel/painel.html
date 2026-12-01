@@ -66,6 +66,7 @@
                 <p class="card-texto">
                     <span class="proximo-horario">{{ cliente.data_hora.strftime('%H:%M') }}</span>
                     <span class="proximo-nome">{{ cliente.nome_cliente }}</span>
+                    <span class="proximo-barbeiro proximo-horario">{{ cliente.barbeiro }}</span>
                 </p>
                 {% endfor %}
                 {% if not proximo_cliente %}
@@ -84,7 +85,14 @@
             <!-- Filtro por data (extra): permite ver outros dias -->
             <form action="" method="GET" class="form-filtro-data">
                 <label for="filtro-data">Data:</label>
-                <input type="date" id="filtro-data" name="data" class="input">
+                <input type="date" id="filtro-data" name="data" class="input" value="{{ data_filtro }}">
+                <label for="filtro-barbeiro">Barbeiro</label>
+                <select id="filtro-barbeiro" name="barbeiro" class="input">
+                    <option value="">Selecione o barbeiro</option>
+                    <option value="joao" {% if barbeiro_id == 'joao' %} selected {% endif %}>João</option>
+                    <option value="carlos" {% if barbeiro_id == 'carlos' %} selected {% endif %}>Carlos</option>
+                    <option value="pedro" {% if barbeiro_id == 'pedro' %} selected {% endif %}>Pedro</option>
+                </select>
                 <button type="submit" class="btn btn-secundario">Filtrar</button>
             </form>
         </div>
@@ -105,7 +113,6 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Exemplo de linha: repete com o for do Jinja -->
                     {% if agendamentos %}
                     {% for ag in agendamentos %}
                     <tr class="linha-agendamento" data-id="{{ ag.id }}">
@@ -341,5 +348,9 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/painel/painel-adm.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/botao-sair.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/atualizar-clientes.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/cancelar-agendamento.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/agendamento-balcao.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/filtrar-agendamentos.js') }}" defer></script>
 {% endblock %}
