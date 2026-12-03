@@ -105,7 +105,7 @@ def painel_dashboard():
     barbeiro_nome = BARBEIROS.get(barbeiro_id) if barbeiro_id else None
 
     agendamentos = '''
-    SELECT id, nome_cliente, whatsapp, corte_nome, tempo_corte,
+    SELECT id, nome_cliente, whatsapp, corte_nome, observacao, tempo_corte,
            corte_preco, barbeiro, data_hora, status
     FROM agendamentos
     WHERE DATE(data_hora) = %s
@@ -122,7 +122,8 @@ def painel_dashboard():
     resultado = db.obter_dados(agendamentos, valores_agendamentos)
 
     for agendamento in resultado:
-        if agendamento['status'] not in ('cancelado', 'concluido'):
+        agendamento['status_banco'] = agendamento['status']
+        if agendamento['status_banco'] not in ('cancelado', 'concluido'):
             fim = agendamento['data_hora'] + agendamento['tempo_corte']
             if agora >= fim:
                 agendamento['status'] = 'concluido'
@@ -217,7 +218,7 @@ def painel_dashboard():
     SELECT COUNT(*) AS total_novos_clientes
     FROM usuarios
     WHERE tipo = 'cliente'
-    AND DATE_FORMAT(data_criacao, 'Y-%m') = DATE_FORMAT(%s, 'Y-%m')
+    AND DATE_FORMAT(data_criacao, '%Y-%m') = DATE_FORMAT(%s, '%Y-%m')
     '''
     buscar_novos_clientes_mes = db.obter_dados(
         novos_clientes_mes, (data_referencia,))
@@ -462,3 +463,144 @@ def adm_agendar_balcao():
     except Exception:
         logger.exception('Erro ao criar agendamento de balcão')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
+
+# ROTA PARA FINANCEIRO
+
+
+@adm_routes.route('/painel-financeiro')
+def painel_financeiro():
+    if not session.get('usuario_id'):
+        return redirect(url_for('adm.login_painel_pagina'))
+
+    if not usuario_eh_dono():
+        abort(403)
+
+    fuso_brasilia = pytz.timezone('America/Sao_Paulo')
+    agora = datetime.now(fuso_brasilia).replace(tzinfo=None)
+    ano_atual = agora.year
+
+    try:
+        ano = int(request.args.get('ano', ano_atual))
+        mes = int(request.args.get('mes', agora.month))
+    except (TypeError, ValueError):
+        abort(400)
+
+    if ano < 2000 or ano > ano_atual or mes < 1 or mes > 12:
+        abort(400)
+
+    inicio_ano = datetime(ano, 1, 1)
+    fim_ano = datetime(ano + 1, 1, 1)
+    evolucao_mensal = db.obter_dados('''
+        SELECT MONTH(data_hora) AS mes,
+               COALESCE(SUM(
+                   CASE
+                       WHEN status = 'concluido'
+                           OR (
+                               status IN ('aguardando', 'atendimento')
+                               AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) <= %s
+                           )
+                       THEN corte_preco
+                       ELSE 0
+                   END
+               ), 0) AS faturamento
+        FROM agendamentos
+        WHERE data_hora >= %s AND data_hora < %s
+        GROUP BY MONTH(data_hora)
+        ORDER BY mes
+    ''', (agora, inicio_ano, fim_ano))
+
+    faturamento_meses = [0.0] * 12
+    for linha in evolucao_mensal:
+        faturamento_meses[linha['mes'] - 1] = float(linha['faturamento'] or 0)
+
+    faturamento_anual = sum(faturamento_meses)
+    faturamento_mensal = faturamento_meses[mes - 1]
+
+    resumo_agendamentos = db.obter_dados('''
+        SELECT COUNT(*) AS total,
+               COALESCE(SUM(status = 'cancelado'), 0) AS cancelados,
+               COALESCE(SUM(
+                   status = 'concluido'
+                   OR (
+                       status IN ('aguardando', 'atendimento')
+                       AND DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) <= %s
+                   )
+               ), 0) AS concluidos
+        FROM agendamentos
+    ''', (agora,))[0]
+
+    total_agendamentos = resumo_agendamentos['total']
+    total_cancelados = resumo_agendamentos['cancelados']
+    total_concluidos = resumo_agendamentos['concluidos']
+    percentual_cancelamentos = (
+        total_cancelados / total_agendamentos * 100
+        if total_agendamentos else 0
+    )
+
+    total_clientes = db.obter_dados('''
+        SELECT COUNT(*) AS total
+        FROM usuarios
+        WHERE tipo = 'cliente'
+    ''')[0]['total']
+
+    barbeiros_cancelamentos = db.obter_dados('''
+        SELECT barbeiro, COUNT(*) AS total_cancelamentos
+        FROM agendamentos
+        WHERE status = 'cancelado'
+          AND barbeiro IS NOT NULL
+          AND TRIM(barbeiro) <> ''
+        GROUP BY barbeiro
+        ORDER BY total_cancelamentos DESC, barbeiro
+        LIMIT 5
+    ''')
+
+    clientes_cancelamentos = db.obter_dados('''
+        SELECT MAX(nome_cliente) AS nome_cliente,
+               MAX(whatsapp) AS whatsapp,
+               COUNT(*) AS total_cancelamentos
+        FROM agendamentos
+        WHERE status = 'cancelado'
+        GROUP BY COALESCE(
+            NULLIF(TRIM(whatsapp), ''),
+            CONCAT('nome:', LOWER(TRIM(nome_cliente)))
+        )
+        ORDER BY total_cancelamentos DESC, nome_cliente
+        LIMIT 5
+    ''')
+
+    anos_disponiveis = db.obter_dados('''
+        SELECT DISTINCT YEAR(data_hora) AS ano
+        FROM agendamentos
+        WHERE data_hora IS NOT NULL
+        ORDER BY ano DESC
+    ''')
+    anos = sorted(
+        {linha['ano'] for linha in anos_disponiveis if linha['ano']}
+        | {ano_atual, ano}, reverse=True
+    )
+
+    meses = [
+        'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+        'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+    ]
+
+    def formatar_reais(valor):
+        return 'R$ ' + f'{valor:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
+
+    return render_template(
+        'painel/financeiro.html',
+        ano=ano,
+        anos=anos,
+        mes=mes,
+        meses=meses,
+        faturamento_anual=formatar_reais(faturamento_anual),
+        faturamento_mensal=formatar_reais(faturamento_mensal),
+        faturamento_meses=faturamento_meses,
+        total_clientes=total_clientes,
+        total_agendamentos=total_agendamentos,
+        total_concluidos=total_concluidos,
+        total_cancelados=total_cancelados,
+        percentual_cancelamentos=percentual_cancelamentos,
+        barbeiros_cancelamentos=barbeiros_cancelamentos,
+        clientes_cancelamentos=clientes_cancelamentos
+    )

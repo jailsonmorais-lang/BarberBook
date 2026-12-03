@@ -96,9 +96,8 @@ cd Novo-Projeto-Barbearia
 # Instale as dependências
 pip install -r requirements.txt
 
-# Configure as variáveis de ambiente
-cp .env.example .env
-# Edite o .env com suas credenciais
+# Crie um arquivo .env na raiz do projeto
+# Adicione nele as variáveis de ambiente listadas abaixo
 
 # Rode o servidor
 python main.py
@@ -120,12 +119,14 @@ DB_DATABASE=nome_do_banco
 DB_PORT=3306
 
 RESEND_API_KEY=sua_chave_resend
-EMAIL_REMETENTE=seu@email.com
+EMAIL_REMETENTE=Barbearia Morais <nao-responda@seu-dominio-verificado.com>
 
 SECRET_KEY=sua_chave_secreta
 ```
 
 > ⚠️ **Nunca commite o arquivo `.env` com dados reais.** Ele já está no `.gitignore`.
+>
+> O domínio do remetente `EMAIL_REMETENTE` precisa estar verificado no Resend para enviar emails a clientes.
 
 ---
 

@@ -1,0 +1,432 @@
+.financeiro {
+    padding-top: 12px;
+}
+
+.financeiro-cabecalho,
+.painel-titulo,
+.valor-com-acao {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.financeiro-cabecalho {
+    margin-bottom: 22px;
+}
+
+.financeiro-cabecalho .titulo-principal {
+    margin: 0;
+}
+
+.financeiro-descricao,
+.painel-titulo p {
+    margin: 5px 0 0;
+    color: var(--muted);
+}
+
+.financeiro-filtros {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.financeiro-filtros label {
+    color: var(--muted);
+    font-size: .85rem;
+}
+
+.financeiro-filtros .input {
+    min-width: 115px;
+    width: auto;
+}
+
+.financeiro-cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.financeiro-card,
+.financeiro-painel {
+    min-width: 0;
+    padding: 21px;
+    background: linear-gradient(145deg, rgba(31, 34, 39, .97), rgba(24, 26, 30, .97));
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    animation: financeiro-entrada .5s ease both;
+    transition:
+        transform .25s ease,
+        border-color .25s ease,
+        box-shadow .25s ease,
+        background-color .25s ease;
+}
+
+.financeiro-card:nth-child(2) {
+    animation-delay: .06s;
+}
+
+.financeiro-card:nth-child(3) {
+    animation-delay: .12s;
+}
+
+.financeiro-card:nth-child(4) {
+    animation-delay: .18s;
+}
+
+.financeiro-grafico {
+    animation-delay: .1s;
+}
+
+.financeiro-grade > .financeiro-painel:nth-child(2) {
+    animation-delay: .16s;
+}
+
+.financeiro-grade > .financeiro-painel:nth-child(3) {
+    animation-delay: .22s;
+}
+
+@media (hover: hover) {
+    .financeiro-card:hover,
+    .financeiro-painel:hover {
+        transform: translateY(-3px);
+        border-color: rgba(214, 173, 98, .32);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, .3);
+    }
+}
+
+.financeiro-card {
+    display: flex;
+    min-height: 132px;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 8px;
+}
+
+.detalhe-titulo {
+    color: var(--muted);
+    font-size: .82rem;
+}
+
+.detalhe-valor {
+    color: var(--text);
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.valor-com-acao {
+    justify-content: flex-start;
+    width: 100%;
+}
+
+.botao-olho {
+    display: inline-grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--gold-light);
+    background: rgba(214, 173, 98, .1);
+    border: 1px solid rgba(214, 173, 98, .2);
+    border-radius: 9px;
+    cursor: pointer;
+    transition:
+        transform .2s ease,
+        color .2s ease,
+        background-color .2s ease,
+        border-color .2s ease;
+}
+
+.botao-olho:hover,
+.botao-olho:focus-visible {
+    transform: scale(1.06);
+    color: #fff;
+    background: rgba(214, 173, 98, .2);
+    border-color: rgba(214, 173, 98, .5);
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+.botao-olho svg {
+    width: 19px;
+    height: 19px;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+}
+
+.financeiro-nota,
+.financeiro-taxa {
+    color: var(--muted);
+    font-size: .79rem;
+}
+
+.financeiro-taxa {
+    color: var(--red);
+}
+
+.financeiro-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.financeiro-grafico {
+    grid-column: 1 / -1;
+}
+
+.painel-titulo {
+    align-items: flex-start;
+    margin-bottom: 13px;
+}
+
+.painel-titulo h2 {
+    margin: 0;
+    font-size: 1.08rem;
+}
+
+.painel-titulo p {
+    font-size: .84rem;
+}
+
+.grafico-container {
+    position: relative;
+    min-height: 260px;
+}
+
+.grafico-faturamento {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 260px;
+    overflow: visible;
+}
+
+.grafico-grade {
+    stroke: rgba(255, 255, 255, .09);
+    stroke-dasharray: 4 6;
+}
+
+.grafico-eixo {
+    fill: var(--muted);
+    font-family: inherit;
+    font-size: 12px;
+}
+
+.grafico-area {
+    fill: url(#grafico-gradiente);
+}
+
+.grafico-linha {
+    fill: none;
+    stroke: var(--blue);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 3;
+    transition: stroke .2s ease;
+}
+
+.financeiro-grafico:hover .grafico-linha {
+    stroke: var(--gold-light);
+}
+
+.grafico-ponto {
+    fill: var(--surface);
+    stroke: var(--blue);
+    stroke-width: 3;
+    cursor: crosshair;
+    transition:
+        r .18s ease,
+        fill .18s ease,
+        stroke .18s ease;
+}
+
+.grafico-ponto:hover,
+.grafico-ponto:focus {
+    r: 8;
+    fill: var(--gold-light);
+    stroke: var(--gold);
+    outline: none;
+}
+
+.grafico-tooltip {
+    position: absolute;
+    z-index: 1;
+    padding: 8px 11px;
+    color: var(--text);
+    background: #101113;
+    border: 1px solid rgba(214, 173, 98, .4);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    font-size: .84rem;
+    pointer-events: none;
+    transform: translate(-50%, -110%);
+    white-space: nowrap;
+    transition: opacity .16s ease, transform .16s ease;
+}
+
+.lista-ranking {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lista-ranking li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 54px;
+    border-bottom: 1px solid var(--border);
+    transition:
+        padding .2s ease,
+        background-color .2s ease,
+        border-color .2s ease;
+}
+
+@media (hover: hover) {
+    .lista-ranking li:hover {
+        padding-right: 8px;
+        padding-left: 8px;
+        background: rgba(214, 173, 98, .045);
+        border-bottom-color: rgba(214, 173, 98, .22);
+    }
+}
+
+.lista-ranking li:last-child {
+    border-bottom: 0;
+}
+
+.ranking-posicao {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    flex: 0 0 auto;
+    place-items: center;
+    color: var(--gold-light);
+    background: rgba(214, 173, 98, .1);
+    border-radius: 50%;
+    font-size: .82rem;
+    font-weight: 700;
+    transition:
+        transform .2s ease,
+        color .2s ease,
+        background-color .2s ease;
+}
+
+@media (hover: hover) {
+    .lista-ranking li:hover .ranking-posicao {
+        transform: scale(1.08);
+        color: #fff;
+        background: rgba(214, 173, 98, .22);
+    }
+}
+
+.ranking-identificacao {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+}
+
+.ranking-nome {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ranking-contato {
+    color: var(--muted);
+    font-size: .78rem;
+}
+
+.ranking-total {
+    min-width: 34px;
+    color: var(--red);
+    text-align: right;
+}
+
+.financeiro-vazio {
+    margin: 12px 0 0;
+    padding: 18px 12px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 9px;
+    text-align: center;
+}
+
+@keyframes financeiro-entrada {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .financeiro-card,
+    .financeiro-painel {
+        animation: none;
+        transition: none;
+    }
+
+    .botao-olho,
+    .grafico-linha,
+    .grafico-ponto,
+    .grafico-tooltip,
+    .lista-ranking li,
+    .ranking-posicao {
+        transition: none;
+    }
+}
+
+@media (max-width: 1000px) {
+    .financeiro-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .financeiro-cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+    .financeiro-cards,
+    .financeiro-grade {
+        grid-template-columns: 1fr;
+    }
+
+    .financeiro-grafico {
+        grid-column: auto;
+    }
+
+    .financeiro-filtros {
+        display: grid;
+        width: 100%;
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .financeiro-filtros .btn {
+        grid-column: 1 / -1;
+    }
+
+    .financeiro-card,
+    .financeiro-painel {
+        padding: 17px;
+    }
+
+    .grafico-container,
+    .grafico-faturamento {
+        min-height: 220px;
+    }
+}

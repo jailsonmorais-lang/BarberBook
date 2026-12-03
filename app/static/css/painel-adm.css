@@ -400,17 +400,6 @@ a {
     font-size: .77rem;
 }
 
-.btn-concluir {
-    color: #9be2bd;
-    background: rgba(54, 179, 126, .13);
-    border-color: rgba(54, 179, 126, .2);
-}
-
-.btn-concluir:hover {
-    background: #23875c;
-    color: #fff;
-}
-
 .btn-cancelar,
 .btn-desativar {
     color: #f0aaaa;
@@ -452,6 +441,18 @@ a {
     display: flex;
     align-items: center;
     gap: 9px;
+}
+
+.form-filtro-data {
+    align-items: flex-end;
+}
+
+.filtro-data-campo {
+    display: flex;
+    min-width: 140px;
+    flex: 1 1 160px;
+    flex-direction: column;
+    gap: 6px;
 }
 
 .form-filtro-data label,
@@ -641,6 +642,30 @@ textarea.input {
     border-color: rgba(214, 173, 98, .2);
 }
 
+.status-aguardando {
+    color: #e8c77f;
+    background: rgba(214, 173, 98, .12);
+    border-color: rgba(214, 173, 98, .2);
+}
+
+.status-atendimento {
+    color: #a9cef2;
+    background: rgba(110, 168, 223, .12);
+    border-color: rgba(110, 168, 223, .2);
+}
+
+.status-concluido {
+    color: #8cddb2;
+    background: rgba(54, 179, 126, .12);
+    border-color: rgba(54, 179, 126, .2);
+}
+
+.status-cancelado {
+    color: #f0aaaa;
+    background: rgba(228, 107, 107, .12);
+    border-color: rgba(228, 107, 107, .2);
+}
+
 .status-ativo {
     color: #8cddb2;
     background: rgba(54, 179, 126, .12);
@@ -750,12 +775,30 @@ textarea.input {
     .form-filtro-data,
     .form-busca {
         width: 100%;
-        flex-wrap: wrap;
     }
 
-    .form-filtro-data .input,
+    .form-filtro-data {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .filtro-data-campo {
+        min-width: 0;
+    }
+
+    .form-filtro-data > .btn {
+        width: 100%;
+        grid-column: 1 / -1;
+    }
+
     .form-busca .input {
-        flex: 1 1 170px;
+        min-width: 0;
+        flex: 1 1 0;
+    }
+
+    .form-busca .btn {
+        flex: 0 0 auto;
     }
 
     .formulario {
@@ -778,6 +821,12 @@ textarea.input {
 
     .titulo-secao {
         font-size: 1.25rem;
+    }
+}
+
+@media (max-width: 420px) {
+    .form-filtro-data {
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 

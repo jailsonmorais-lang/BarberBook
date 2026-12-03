@@ -7,12 +7,17 @@ logger = logging.getLogger(__name__)
 
 def enviar_email(destinatario, codigo):
     try:
-        if not os.getenv('RESEND_API_KEY'):
+        api_key = os.getenv('RESEND_API_KEY', '').strip()
+        if not api_key:
             raise RuntimeError('RESEND_API_KEY não está configurada.')
-        resend.api_key = os.getenv('RESEND_API_KEY')
+        resend.api_key = api_key
 
-        resend.Emails.send({
-            'from': 'onboarding@resend.dev',
+        remetente = (
+            os.getenv('EMAIL_REMETENTE', '').strip()
+            or 'onboarding@resend.dev'
+        )
+        resposta = resend.Emails.send({
+            'from': remetente,
             'to': destinatario,
             'subject': 'Recuperação de senha - Barbearia Morais',
             'text': f'''Olá!
@@ -31,8 +36,12 @@ def enviar_email(destinatario, codigo):
             Equipe Barbearia Morais'''
 
         })
+
+        if not resposta or not resposta.get('id'):
+            raise RuntimeError('O Resend não confirmou o envio do email.')
+
         return True
 
-    except Exception as erro:
+    except Exception:
         logger.exception('Erro ao enviar email de recuperação')
         return False

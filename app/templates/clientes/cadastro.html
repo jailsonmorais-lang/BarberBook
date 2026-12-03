@@ -17,6 +17,7 @@
                         loading="lazy">
                     <input type="text" name="nome-criar" id="nome-criar" placeholder="Jheison Morais" required>
                 </div>
+                <small id="nome-error" class="error-message" aria-live="polite"></small>
                 <label for="email-cadastro" class="label">Email</label>
                 <div class="logar">
                     <img src="{{ url_for('static', filename='/assets/email.svg') }}" alt="email-cadastro" class="icone"
@@ -24,6 +25,7 @@
                     <input type="email" name="email-cadastro" id="email-cadastro" placeholder="exemplo@exemplo.com"
                         autocomplete="username" required>
                 </div>
+                <small id="email-error" class="error-message" aria-live="polite"></small>
                 <label for="password-criar" class="label">Senha</label>
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="password-criar"
@@ -60,8 +62,11 @@
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/whatsapp.svg') }}" alt="whatsapp" class="icone"
                         loading="lazy">
-                    <input type="tel" name="whatsapp" id="whatsapp" placeholder="61999999999">
+                    <input type="tel" name="whatsapp" id="whatsapp" placeholder="61999999999" inputmode="numeric"
+                        required>
                 </div>
+                <small class="field-hint">Digite o DDD e o número: 11 dígitos.</small>
+                <small id="whatsapp-error" class="error-message" aria-live="polite"></small>
                 <div id="logarSe">
                     <p>Já tem conta? <a href="{{ url_for('cliente.pagina_inicial') }}">Entrar</a></p>
                 </div>

@@ -265,9 +265,9 @@ def pagina_recuperar_senha():
                     enviado = enviar_email(email, codigo)
                     if enviado:
                         session['email_recuperacao'] = email
-                        return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200
                     else:
-                        return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200
+                        logger.error('O serviço de email não confirmou o envio do código de recuperação.')
+                    return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200
                 else:
                     logger.error('Nenhuma linha foi atualizada ao iniciar recuperação de senha.')
                     return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200

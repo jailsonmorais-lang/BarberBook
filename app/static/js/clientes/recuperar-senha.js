@@ -28,7 +28,10 @@ if (btnEnviarCodigo) {
                     if (!resposta.ok || dados.erro) {
                         mostrarMensagem(respostaRecuperaSenha, dados.erro)
                     } else {
-                        mostrarMensagem(respostaRecuperaSenha, 'Código enviado! Verifique seu email')
+                        mostrarMensagem(
+                            respostaRecuperaSenha,
+                            dados.mensagem || 'Se o email estiver cadastrado, enviaremos um código.'
+                        )
                     }
                 })
                 .catch(erro => {

@@ -16,6 +16,7 @@
                 <li><a href="#agenda" class="menu-link">Agenda do Dia</a></li>
                 <li><a href="#novo-agendamento" class="menu-link">Novo Agendamento</a></li>
                 <li><a href="#clientes" class="menu-link">Clientes</a></li>
+                <li><a href="{{ url_for('adm.painel_financeiro') }}" class="menu-link">Financeiro</a></li>
                 <!-- <li><a href="#servicos" class="menu-link">Serviços</a></li> -->
             </ul>
         </nav>
@@ -85,15 +86,19 @@
 
             <!-- Filtro por data (extra): permite ver outros dias -->
             <form action="" method="GET" class="form-filtro-data">
-                <label for="filtro-data">Data:</label>
-                <input type="date" id="filtro-data" name="data" class="input" value="{{ data_filtro }}">
-                <label for="filtro-barbeiro">Barbeiro</label>
-                <select id="filtro-barbeiro" name="barbeiro" class="input">
-                    <option value="">Selecione o barbeiro</option>
-                    <option value="joao" {% if barbeiro_id == 'joao' %} selected {% endif %}>João</option>
-                    <option value="carlos" {% if barbeiro_id == 'carlos' %} selected {% endif %}>Carlos</option>
-                    <option value="pedro" {% if barbeiro_id == 'pedro' %} selected {% endif %}>Pedro</option>
-                </select>
+                <div class="filtro-data-campo">
+                    <label for="filtro-data">Data</label>
+                    <input type="date" id="filtro-data" name="data" class="input" value="{{ data_filtro }}">
+                </div>
+                <div class="filtro-data-campo">
+                    <label for="filtro-barbeiro">Barbeiro</label>
+                    <select id="filtro-barbeiro" name="barbeiro" class="input">
+                        <option value="">Todos</option>
+                        <option value="joao" {% if barbeiro_id=='joao' %} selected {% endif %}>João</option>
+                        <option value="carlos" {% if barbeiro_id=='carlos' %} selected {% endif %}>Carlos</option>
+                        <option value="pedro" {% if barbeiro_id=='pedro' %} selected {% endif %}>Pedro</option>
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-secundario">Filtrar</button>
             </form>
         </div>
@@ -106,6 +111,7 @@
                         <th>Cliente</th>
                         <th>Telefone</th>
                         <th>Serviço</th>
+                        <th>Observação</th>
                         <th>Duração</th>
                         <th>Barbeiro</th>
                         <th>Valor</th>
@@ -123,14 +129,14 @@
                             <span> <a href="">{{ ag.whatsapp }}</a></span>
                         </td>
                         <td class="col-servico">{{ ag.corte_nome }}</td>
+                        <td class="col-observacao">{{ ag.observacao | default('Nenhuma observação', true) }}</td>
                         <td class="col-duracao">{{ ag.tempo_corte }}</td>
                         <td class="col-barbeiro">{{ ag.barbeiro }}</td>
                         <td class="col-valor">{{ "%.2f"|format(ag.corte_preco) }}</td>
                         <td class="col-status">
-                            <span class="status status-agendado">{{ ag.status }}</span>
+                            <span class="status status-{{ ag.status }}">{{ ag.status }}</span>
                         </td>
                         <td class="col-acoes">
-                            <button type="button" class="btn btn-pequeno btn-concluir">Concluir</button>
                             <button type="button" data-id="{{ ag.id }}" class="btn btn-pequeno btn-cancelar" {% if
                                 ag.status=='cancelado' or ag.status=='atendimento' or ag.status=='concluido'
                                 %}disabled{% endif %}>
@@ -141,7 +147,7 @@
                     {% endfor %}
                     {% else %}
                     <tr>
-                        <td colspan="9" class="mensagem-vazia">
+                        <td colspan="10" class="mensagem-vazia">
                             Nenhum agendamento para este dia.
                         </td>
                     </tr>
@@ -171,8 +177,8 @@
 
             <div class="campo">
                 <label for="nome-cliente">Nome do cliente</label>
-                <input type="text" id="nome-cliente" name="nome_cliente" class="input"
-                    placeholder="Ex: João Silva" maxlength="150" required>
+                <input type="text" id="nome-cliente" name="nome_cliente" class="input" placeholder="Ex: João Silva"
+                    maxlength="150" required>
             </div>
 
             <div class="campo">
@@ -187,8 +193,8 @@
 
             <div class="campo">
                 <label for="telefone-cliente">WhatsApp do cliente</label>
-                <input type="tel" id="telefone-cliente" name="whatsapp" class="input"
-                    placeholder="11999999999" inputmode="numeric" required>
+                <input type="tel" id="telefone-cliente" name="whatsapp" class="input" placeholder="11999999999"
+                    inputmode="numeric" required>
             </div>
 
             <div class="campo">

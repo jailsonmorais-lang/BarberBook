@@ -1,0 +1,143 @@
+{% extends "painel/base_painel.html" %}
+
+{% block content %}
+<div class="admin">
+    <header class="topo">
+        <div class="topo-marca">
+            <span class="logo">Barbearia Morais</span>
+            <span class="topo-subtitulo">Painel Financeiro</span>
+        </div>
+        <a href="{{ url_for('adm.painel_dashboard') }}" class="btn btn-secundario">Voltar ao painel</a>
+    </header>
+</div>
+
+<div class="conteudo">
+    <section class="financeiro">
+        <div class="financeiro-cabecalho">
+            <div>
+                <h1 class="titulo-principal">Visão financeira</h1>
+                <p class="financeiro-descricao">Faturamento e indicadores de agendamentos concluídos e cancelados.</p>
+            </div>
+            <form method="get" class="financeiro-filtros" aria-label="Filtrar faturamento por mês e ano">
+                <label for="filtro-mes">Mês</label>
+                <select id="filtro-mes" name="mes" class="input">
+                    {% for nome in meses %}
+                    <option value="{{ loop.index }}" {% if mes == loop.index %}selected{% endif %}>{{ nome }}</option>
+                    {% endfor %}
+                </select>
+                <label for="filtro-ano">Ano</label>
+                <select id="filtro-ano" name="ano" class="input">
+                    {% for opcao_ano in anos %}
+                    <option value="{{ opcao_ano }}" {% if ano == opcao_ano %}selected{% endif %}>{{ opcao_ano }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-destaque">Aplicar</button>
+            </form>
+        </div>
+
+        <div class="financeiro-cards">
+            <article class="financeiro-card">
+                <span class="detalhe-titulo">Faturamento anual concluído · {{ ano }}</span>
+                <div class="valor-com-acao">
+                    <strong class="detalhe-valor" id="valor-anual">{{ faturamento_anual }}</strong>
+                    <button type="button" class="botao-olho" id="alternar-valor-anual"
+                        aria-label="Ocultar faturamento anual" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
+            </article>
+            <article class="financeiro-card">
+                <span class="detalhe-titulo">Faturamento mensal · {{ meses[mes - 1] }} {{ ano }}</span>
+                <strong class="detalhe-valor" aria-live="polite">{{ faturamento_mensal }}</strong>
+            </article>
+            <article class="financeiro-card">
+                <span class="detalhe-titulo">Clientes cadastrados</span>
+                <strong class="detalhe-valor">{{ total_clientes }}</strong>
+            </article>
+            <article class="financeiro-card">
+                <span class="detalhe-titulo">Agendamentos gerais</span>
+                <strong class="detalhe-valor">{{ total_agendamentos }}</strong>
+                <span class="financeiro-nota">{{ total_concluidos }} concluídos · {{ total_cancelados }} cancelados</span>
+                <span class="financeiro-taxa">Cancelamentos: {{ "%.1f"|format(percentual_cancelamentos) }}%</span>
+            </article>
+        </div>
+
+        <div class="financeiro-grade">
+            <section class="financeiro-painel financeiro-grafico">
+                <div class="painel-titulo">
+                    <div>
+                        <h2>Evolução do faturamento</h2>
+                        <p>Valores concluídos por mês em {{ ano }}</p>
+                    </div>
+                </div>
+                <div class="grafico-container">
+                    <svg id="grafico-faturamento" class="grafico-faturamento"
+                        role="img" aria-label="Gráfico mensal do faturamento concluído">
+                    </svg>
+                    <div id="grafico-tooltip" class="grafico-tooltip" role="status" hidden></div>
+                </div>
+            </section>
+
+            <section class="financeiro-painel">
+                <div class="painel-titulo">
+                    <div>
+                        <h2>Barbeiros com mais cancelamentos</h2>
+                        <p>Quantidade de agendamentos cancelados por profissional</p>
+                    </div>
+                </div>
+                {% if barbeiros_cancelamentos %}
+                <ol class="lista-ranking">
+                    {% for barbeiro in barbeiros_cancelamentos %}
+                    <li>
+                        <span class="ranking-posicao">{{ loop.index }}</span>
+                        <span class="ranking-nome">{{ barbeiro.barbeiro }}</span>
+                        <strong class="ranking-total">{{ barbeiro.total_cancelamentos }}</strong>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="financeiro-vazio">Ainda não há cancelamentos registrados.</p>
+                {% endif %}
+            </section>
+
+            <section class="financeiro-painel">
+                <div class="painel-titulo">
+                    <div>
+                        <h2>Clientes que mais cancelam</h2>
+                        <p>Clientes com maior número de agendamentos cancelados</p>
+                    </div>
+                </div>
+                {% if clientes_cancelamentos %}
+                <ol class="lista-ranking">
+                    {% for cliente in clientes_cancelamentos %}
+                    <li>
+                        <span class="ranking-posicao">{{ loop.index }}</span>
+                        <span class="ranking-identificacao">
+                            <span class="ranking-nome">{{ cliente.nome_cliente or 'Cliente sem nome' }}</span>
+                            {% if cliente.whatsapp %}<span class="ranking-contato">{{ cliente.whatsapp }}</span>{% endif %}
+                        </span>
+                        <strong class="ranking-total">{{ cliente.total_cancelamentos }}</strong>
+                    </li>
+                    {% endfor %}
+                </ol>
+                {% else %}
+                <p class="financeiro-vazio">Ainda não há cancelamentos registrados.</p>
+                {% endif %}
+            </section>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    window.dadosGraficoFinanceiro = {
+        meses: {{ meses|tojson }},
+        valores: {{ faturamento_meses|tojson }}
+    };
+</script>
+<script src="{{ url_for('static', filename='js/painel/financeiro.js') }}" defer></script>
+{% endblock %}

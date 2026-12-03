@@ -535,6 +535,26 @@ button:disabled {
     justify-content: center;
 }
 
+.field-hint,
+.error-message {
+    display: block;
+    margin: -14px 0 16px;
+    font-size: 0.8rem;
+    line-height: 1.4;
+}
+
+.field-hint {
+    color: #a6a8ad;
+}
+
+.error-message {
+    color: #f0a5a5;
+}
+
+.error-message:empty {
+    display: none;
+}
+
 #erro-login.feedback-login {
     display: none;
     margin: 0 0 15px;
