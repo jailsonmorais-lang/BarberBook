@@ -5,7 +5,13 @@ import hmac
 import os
 import secrets
 from dotenv import load_dotenv
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 
+limiter = Limiter(
+    key_func=get_remote_address,
+    default_limits=[],
+    storage_uri='memory://')
 
 def create_app():
     load_dotenv()
@@ -19,6 +25,7 @@ def create_app():
                 template_folder='templates',
                 static_folder='static',
                 )
+    limiter.init_app(app)
 
     app.wsgi_app = ProxyFix(
         app.wsgi_app,
@@ -35,8 +42,8 @@ def create_app():
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
-    )
+        SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true'
+    ) # No painel da hospedagem = SESSION_COOKIE_SECURE=true
 
     @app.before_request
     def protect_state_changing_requests():

@@ -1,151 +1,164 @@
-# 💈 BarberBook
+# BarberBook
 
-> Sistema completo de agendamento online para barbearias — desenvolvido com Python, Flask e MySQL.
+Sistema web de agendamento e administração para barbearias, desenvolvido com Flask, Python e MySQL.
 
-[![Deploy on Railway](https://img.shields.io/badge/Deploy-Railway-6B3FA0?style=for-the-badge&logo=railway)](https://novo-projeto-barbearia-development.up.railway.app/)
-[![Python](https://img.shields.io/badge/Python-3.x-3776AB?style=for-the-badge&logo=python)](https://python.org)
-[![Flask](https://img.shields.io/badge/Flask-3.1-000000?style=for-the-badge&logo=flask)](https://flask.palletsprojects.com)
-[![MySQL](https://img.shields.io/badge/MySQL-9.6-4479A1?style=for-the-badge&logo=mysql)](https://mysql.com)
+## Funcionalidades
 
----
+- Cadastro, login com senha protegida por bcrypt e login com Google.
+- Recuperação de senha por código enviado por e-mail. O código expira após 10 minutos.
+- Agendamento online com escolha de serviço, barbeiro, data e horário.
+- Verificação de horários ocupados e de sobreposição entre serviços de durações diferentes.
+- Painel administrativo para acompanhar e gerenciar agendamentos, incluindo agendamentos feitos no balcão.
+- Área financeira com indicadores, evolução do faturamento e informações sobre cancelamentos.
+- Proteção CSRF nas requisições que alteram dados.
 
-## 🌐 Demo ao Vivo
+### Horários de atendimento
 
-🔗 **[https://novo-projeto-barbearia-development.up.railway.app/](https://novo-projeto-barbearia-development.up.railway.app/)**
+Os horários são configurados em `app/agenda_service.py`. Atualmente, de segunda a sexta a grade vai das 08:00 às 18:00, em intervalos de 30 minutos; aos sábados, das 09:00 às 12:00; domingos não têm atendimento.
 
----
+O horário de fechamento também aparece como uma opção de início. O sistema permite que o serviço termine depois do expediente; a decisão de atender nesse horário fica a critério da barbearia. Os horários que se sobrepõem a outro agendamento continuam indisponíveis.
 
-## 📋 Sobre o Projeto
+## Tecnologias
 
-O **BarberBook** é um sistema web completo que resolve um problema real de barbearias: a desorganização nos agendamentos. Com ele, clientes conseguem marcar horários online de forma simples, e os barbeiros têm controle total da agenda — sem conflitos de horário, sem ligações desnecessárias.
+| Área | Tecnologia |
+| --- | --- |
+| Aplicação web | Python, Flask e Jinja |
+| Banco de dados | MySQL com `mysql-connector-python` |
+| Senhas | bcrypt |
+| Login Google | Flask-Dance |
+| E-mail de recuperação | SMTP ou Resend |
+| Proteção contra tentativas | Flask-Limiter |
+| Servidor de produção | Gunicorn |
 
-O sistema foi desenvolvido do zero, com foco em regras de negócio reais e experiência do usuário.
+## Estrutura
 
----
-
-## ✨ Funcionalidades
-
-### 👤 Autenticação
-- Cadastro com validação completa (nome, e-mail, senha, WhatsApp)
-- Login seguro com senha criptografada via **bcrypt**
-- Recuperação de senha com **código de verificação por e-mail** (expiração de 10 minutos)
-
-### 📅 Agendamento Inteligente
-- Catálogo de serviços com imagem, preço, descrição e tempo de duração
-- Escolha de barbeiro e data/horário
-- **Algoritmo de conflito de horários**: horários ocupados são bloqueados automaticamente com base na duração do serviço
-- Validação inteligente de sobreposição parcial — ex: um corte de 45 min às 08h00 bloqueia também horários que colidiriam com um agendamento às 08h30
-
-### 🔒 Regras de Negócio
-- Cancelamento de agendamento com validação de **sem prazo de cancelamento**
-- Confirmação do agendamento com card detalhado (serviço, barbeiro, data, horário e preço)
-
-### 📊 Dashboard do Barbeiro *(em desenvolvimento)*
-- Visualização de agendamentos do dia, semana e mês
-- Faturamento por período
-- Ranking de barbeiros por número de atendimentos
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-| Camada | Tecnologia |
-|--------|-----------|
-| Back-end | Python 3, Flask 3.1 |
-| Banco de Dados | MySQL (mysql-connector-python) |
-| Autenticação | bcrypt, Flask Sessions |
-| E-mail | Resend API |
-| Deploy | Railway + Gunicorn |
-| Variáveis de Ambiente | python-dotenv |
-
----
-
-## 🏗️ Arquitetura
-
-O projeto utiliza o padrão **Application Factory** do Flask, garantindo organização, escalabilidade e facilidade de manutenção.
-
-```
+```text
 BarberBook/
-├── main.py               # Ponto de entrada da aplicação
-├── app/
-│   ├── __init__.py       # create_app() — Application Factory
-│   ├── models/           # Modelos e conexão com banco de dados
-│   ├── routes/           # Rotas e controllers
-│   └── templates/        # Templates HTML (Jinja2)
-├── requirements.txt
+├── main.py
 ├── Procfile
-└── railway.json
+├── requirements.txt
+├── app/
+│   ├── __init__.py
+│   ├── agenda_service.py
+│   ├── clientes_routes.py
+│   ├── painel_routes.py
+│   ├── email_service.py
+│   ├── models.py
+│   ├── config.py
+│   ├── static/
+│   │   ├── assets/
+│   │   ├── css/
+│   │   └── js/
+│   └── templates/
+│       ├── clientes/
+│       └── painel/
+└── README.md
 ```
 
----
-
-## ⚙️ Como Rodar Localmente
+## Executar localmente
 
 ### Pré-requisitos
+
 - Python 3.x
-- MySQL rodando localmente
-- Conta no [Resend](https://resend.com) para envio de e-mails
+- MySQL em execução
+- Credenciais de e-mail para testar a recuperação de senha
+- Credenciais Google OAuth para testar o login com Google
 
-### Instalação
+### Instalação no Windows
 
-```bash
-git clone https://github.com/jailsonmorais-lang/Novo-Projeto-Barbearia.git
-cd Novo-Projeto-Barbearia
+Na raiz do projeto, crie e ative um ambiente virtual e instale as dependências:
 
-pip install -r requirements.txt
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
 
+Crie um arquivo `.env` na raiz do projeto e configure as variáveis da próxima seção. Depois, inicie o aplicativo:
+
+```powershell
 python main.py
 ```
 
-Acesse em: `http://localhost:5000`
+A aplicação local fica disponível em `http://127.0.0.1:5000`.
 
----
+## Variáveis de ambiente
 
-## 🔐 Variáveis de Ambiente
-
-Crie um arquivo `.env` na raiz do projeto com as seguintes variáveis:
+Exemplo para desenvolvimento local:
 
 ```env
-DB_HOST=seu_host
+DB_HOST=localhost
+DB_PORT=3306
 DB_USER=seu_usuario
 DB_PASSWORD=sua_senha
-DB_DATABASE=nome_do_banco
-DB_PORT=3306
+DB_NAME=barbearia_db
 
+SECRET_KEY=gere_um_valor_secreto_aleatorio
+
+EMAIL_PROVIDER=smtp
+EMAIL_REMETENTE=seu-email@gmail.com
+EMAIL_SENHA=sua_senha_de_aplicativo
+
+GOOGLE_CLIENT_ID=seu_client_id
+GOOGLE_CLIENT_SECRET=seu_client_secret
+```
+
+`SECRET_KEY` é obrigatória para iniciar o aplicativo. Para gerar um valor aleatório localmente:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+O projeto aceita `DB_NAME` ou `DB_DATABASE` para o nome do banco. As tabelas e a conta administrativa não são criadas automaticamente: prepare o esquema MySQL e uma conta com o tipo de acesso de dono antes de usar o painel.
+
+### Envio de e-mail
+
+O padrão é SMTP (`EMAIL_PROVIDER=smtp`). Para Gmail, use uma senha de aplicativo, não a senha normal da conta. `SMTP_HOST` e `SMTP_PORT` podem ser configuradas; os padrões são `smtp.gmail.com` e `465`.
+
+Para usar Resend, configure o provedor e um remetente autorizado no Resend:
+
+```env
+EMAIL_PROVIDER=resend
+EMAIL_REMETENTE=Barbearia <nao-responda@seu-dominio-verificado.com>
 RESEND_API_KEY=sua_chave_resend
-EMAIL_REMETENTE=Barbearia Morais <nao-responda@seu-dominio-verificado.com>
-
-SECRET_KEY=sua_chave_secreta
 ```
 
-> ⚠️ **Nunca commite o arquivo `.env` com dados reais.** Ele já está no `.gitignore`.
->
-> O domínio do remetente `EMAIL_REMETENTE` precisa estar verificado no Resend para enviar emails a clientes.
+Configure apenas as credenciais do provedor escolhido. Nunca inclua valores reais de senha, chaves ou segredos no Git.
 
----
+### Login com Google
 
-## 🚀 Deploy
+Configure `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no Google Cloud. Em produção, cadastre também a URI de retorno HTTPS do domínio, terminando em `/login/google/authorized`.
 
-O projeto está configurado para deploy automático no **Railway**:
+## Banco de dados
 
-```json
-{
-  "build": { "builder": "NIXPACKS" },
-  "deploy": { "startCommand": "gunicorn main:app" }
-}
+O aplicativo conecta ao MySQL durante a inicialização. Ele não cria tabelas nem executa migrações automaticamente. Antes de iniciar, o banco precisa estar disponível, com o esquema esperado pelo código e com uma conta autorizada para acessar o painel.
+
+## Deploy
+
+O repositório inclui um `Procfile` com o comando de inicialização:
+
+```text
+web: python -m gunicorn main:app
 ```
 
----
+Use uma hospedagem que suporte Python, Gunicorn e acesso ao MySQL. No ambiente de produção:
 
-## 👨‍💻 Autor
+- Configure as variáveis de ambiente no painel da hospedagem, em vez de enviar o `.env`.
+- Use `SESSION_COOKIE_SECURE=true` quando o site estiver servido por HTTPS.
+- Não habilite `FLASK_DEBUG`.
+- Configure as credenciais do banco, do e-mail e do Google OAuth para produção.
+- Cadastre no Google a URI de retorno HTTPS do domínio.
 
-**Jailson Morais**
-Desenvolvedor Full Stack em formação | Entorno de Brasília, DF
+As instruções específicas dependem do provedor de hospedagem escolhido.
 
-[![GitHub](https://img.shields.io/badge/GitHub-jailsonmorais--lang-181717?style=flat&logo=github)](https://github.com/jailsonmorais-lang)
+## Testes
 
----
+Não há uma suíte de testes automatizados configurada no repositório. Antes de publicar, teste manualmente login, recuperação de senha, login Google, agendamentos do cliente e do balcão, conflitos de horários e operações do painel usando o banco do ambiente.
 
-## 📄 Licença
+## Autor
 
-Este projeto está sob a licença MIT. Veja o arquivo [LICENSE](LICENSE) para mais detalhes.
+**Jailson Morais** — [GitHub](https://github.com/jailsonmorais-lang)
+
+## Licença
+
+Este projeto está sob a licença MIT. Consulte [LICENSE](LICENSE).

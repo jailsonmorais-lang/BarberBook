@@ -15,6 +15,7 @@ from flask_dance.contrib.google import make_google_blueprint, google
 import os
 import re
 import logging
+from app import limiter
 
 
 cliente_routes = Blueprint('cliente', __name__)
@@ -52,10 +53,12 @@ google_blueprint = make_google_blueprint(
     redirect_to='cliente.google_login'
 )
 
+
 @cliente_routes.route('/logout', methods=['POST'])
 def logout():
     session.clear()
     return redirect('/')
+
 
 @cliente_routes.route('/google/sucesso')
 def google_login():
@@ -65,13 +68,16 @@ def google_login():
 
         info = google.get('/oauth2/v2/userinfo')
         if not info.ok:
-            logger.warning('Google userinfo request failed with status %s', info.status_code)
+            logger.warning(
+                'Google userinfo request failed with status %s', info.status_code)
             return jsonify({'erro': 'Não foi possível validar sua conta Google.'}), 502
 
         dados = info.json()
+        email_verificado = dados.get(
+            'email_verified', dados.get('verified_email'))
         if (not isinstance(dados.get('email'), str)
                 or not isinstance(dados.get('name'), str)
-                or not dados.get('email_verified')):
+                or email_verificado is not True):
             return jsonify({'erro': 'A conta Google não retornou os dados necessários.'}), 400
 
         email = dados['email']
@@ -112,17 +118,56 @@ def google_login():
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
+@cliente_routes.errorhandler(429)
+def limite_tentativas_atingido(_erro):
+    if request.path == '/validar-codigo':
+        mensagem = (
+            'Muitas tentativas de validar o código. Aguarde um minuto. '
+            'Se perdeu o código, solicite um novo.'
+        )
+        template = 'clientes/recuperacao-de-senha.html'
+    else:
+        mensagem = (
+            'Muitas tentativas de login. Aguarde um minuto e tente novamente. '
+            'Se esqueceu a senha, use o link "Esqueci a senha".'
+        )
+        template = 'clientes/login.html'
+
+    if request.is_json:
+        return jsonify({'erro': mensagem}), 429
+
+    return render_template(template, erro_login=mensagem), 429
+
+
 @cliente_routes.route('/', methods=['GET', 'POST'])
+@limiter.limit(
+    '5 per minute',
+    methods=['POST'],
+    deduct_when=lambda resposta: resposta.status_code == 401
+)
 def pagina_inicial():
     if request.method == 'POST':
+        def responder_erro_login(mensagem, status):
+            if request.is_json:
+                return jsonify({'erro': mensagem}), status
+            return render_template(
+                'clientes/login.html',
+                erro_login=mensagem), status
         try:
-            dados_login = json_dict()
+            if request.is_json:
+                dados_login = request.get_json(silent=True)
+                if not isinstance(dados_login, dict):
+                    dados_login = {}
+            else:
+                dados_login = request.form.to_dict()
             dados_obrigatorios = ['email', 'senha']
 
             if not all(dados in dados_login for dados in dados_obrigatorios):
-                return jsonify({'erro': 'Faltam dados obrigatórios'}), 400
+                return responder_erro_login('Faltam dados obrigatórios', 400)
+
             if not isinstance(dados_login['email'], str) or not isinstance(dados_login['senha'], str):
-                return jsonify({'erro': 'Email ou senha inválido.'}), 400
+                return responder_erro_login('Email ou senha inválido.', 400)
+
             dados_login['email'] = dados_login['email'].strip().lower()
 
             verifica_email = 'SELECT * FROM usuarios WHERE email = %s'
@@ -130,30 +175,31 @@ def pagina_inicial():
                 verifica_email, (dados_login['email'],))
 
             if not resultado:
-                return jsonify({'erro': 'Email ou senha inválido!'}), 401
+                return responder_erro_login('Email ou senha inválido!', 401)
 
             senha_bytes = dados_login['senha'].encode('utf-8')
             senha_hash_banco = resultado[0]['senha']
 
             if resultado[0]['senha'] == 'GOOGLE_AUTH':
-                return jsonify({'erro': 'Email ou senha inválido!'}), 401
+                return responder_erro_login('Email ou senha inválido!', 401)
 
             senha_correta = bcrypt.checkpw(
                 senha_bytes, senha_hash_banco.encode('utf-8'))
 
-
             if not senha_correta:
-                return jsonify({'erro': 'Email ou senha inválido!'}), 401
+                return responder_erro_login('Email ou senha inválido!', 401)
             else:
                 session.clear()
                 session['usuario_id'] = resultado[0]['id']
                 session['usuario_nome'] = resultado[0]['nome']
                 session['whatsapp'] = resultado[0]['whatsapp']
-                return jsonify({'mensagem': 'Login realizado com sucesso!'}), 200
+                if request.is_json:
+                    return jsonify({'mensagem': 'Login realizado com sucesso!'}), 200
+                return redirect('/dashboard')
 
         except Exception as erro:
             logger.exception('Erro ao realizar login')
-            return jsonify({'erro': 'Erro interno do servidor.'}), 500
+            return responder_erro_login('Erro interno do servidor.', 500)
     else:
         return render_template('clientes/login.html')
 
@@ -184,7 +230,8 @@ def pagina_cadastro():
             email_ja_existe = db.obter_dados(sql_verifica_email, (email,))
 
             sql_verificar_whatsapp = 'SELECT * FROM usuarios WHERE whatsapp = %s'
-            whatsapp_ja_existe = db.obter_dados(sql_verificar_whatsapp, (whatsapp,))
+            whatsapp_ja_existe = db.obter_dados(
+                sql_verificar_whatsapp, (whatsapp,))
 
             if email_ja_existe:
                 return jsonify({'erro': 'Email já cadastrado!'}), 409
@@ -264,10 +311,12 @@ def pagina_recuperar_senha():
                     if enviado:
                         session['email_recuperacao'] = email
                     else:
-                        logger.error('O serviço de email não confirmou o envio do código de recuperação.')
+                        logger.error(
+                            'O serviço de email não confirmou o envio do código de recuperação.')
                     return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200
                 else:
-                    logger.error('Nenhuma linha foi atualizada ao iniciar recuperação de senha.')
+                    logger.error(
+                        'Nenhuma linha foi atualizada ao iniciar recuperação de senha.')
                     return jsonify({'mensagem': 'Se o email estiver cadastrado, enviaremos um código.'}), 200
 
         except Exception as erro:
@@ -277,6 +326,11 @@ def pagina_recuperar_senha():
 
 
 @cliente_routes.route('/validar-codigo', methods=['POST'])
+@limiter.limit(
+    '5 per minute',
+    methods=['POST'],
+    deduct_when=lambda resposta: resposta.status_code == 400
+)
 def validar_codigo():
     try:
         email = session.get('email_recuperacao')
@@ -417,19 +471,20 @@ def pagina_agendamentos():
             regra_dia = config_dias.get(data_hora.weekday())
             if not regra_dia or data_hora.strftime('%H:%M') not in gerar_grade_horarios(data_hora.date()):
                 return jsonify({'erro': 'Horário fora do expediente.'}), 400
-            fim_expediente = fuso_brasilia.localize(datetime.combine(
-                data_hora.date(),
-                datetime.strptime(regra_dia[1], '%H:%M').time()
-            ))
-            if fim_corte > fim_expediente:
-                return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
+            # fim_expediente = fuso_brasilia.localize(datetime.combine(
+            #     data_hora.date(),
+            #     datetime.strptime(regra_dia[1], '%H:%M').time()
+            # ))
+            # if fim_corte > fim_expediente:
+            #     return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
 
             horario_barbeiro = "SELECT * FROM agendamentos " \
-            "WHERE barbeiro = %s " \
-            "AND status <> 'cancelado' " \
-            "AND %s < DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) " \
-            "AND %s > data_hora"
-            resultado = db.obter_dados(horario_barbeiro, (barbeiro, data_hora, fim_corte,))
+                "WHERE barbeiro = %s " \
+                "AND status <> 'cancelado' " \
+                "AND %s < DATE_ADD(data_hora, INTERVAL tempo_corte HOUR_SECOND) " \
+                "AND %s > data_hora"
+            resultado = db.obter_dados(
+                horario_barbeiro, (barbeiro, data_hora, fim_corte,))
             if resultado:
                 return jsonify({'erro': 'Horário ocupado'}), 409
             else:
@@ -453,7 +508,6 @@ def pagina_agendamentos():
                 if agendar:
                     return jsonify({'mensagem': 'Agendamento realizado com sucesso!', 'id': agendar}), 200
 
-
                 else:
                     return jsonify({'erro': 'Agendamento não finalizado!'}), 400
 
@@ -466,7 +520,7 @@ def pagina_agendamentos():
         if not session.get('usuario_id'):
             return redirect('/')
         return render_template('clientes/agendamentos.html',
-                               hoje=datetime.now().strftime('%Y-%m-%d'))
+                               hoje=agora_brasilia().strftime('%Y-%m-%d'))
 
 
 @cliente_routes.route('/consulta-horarios', methods=['GET'])
@@ -510,15 +564,17 @@ def confirmacao():
         agendamento_id = request.args.get('id')
         id_confirmacao = 'SELECT * FROM agendamentos WHERE id = %s AND usuario_id = %s'
 
-        resultado = db.obter_dados(id_confirmacao, (agendamento_id, session.get('usuario_id')))
+        resultado = db.obter_dados(
+            id_confirmacao, (agendamento_id, session.get('usuario_id')))
 
         if not resultado:
             return redirect('/meus-agendamentos')
 
-        return render_template('clientes/confirmacao.html', agendamento = resultado[0])
+        return render_template('clientes/confirmacao.html', agendamento=resultado[0])
     except Exception as erro:
         logger.exception('Erro ao abrir confirmação do agendamento')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
+
 
 @cliente_routes.route('/meus-agendamentos', methods=['GET'])
 def meus_agendamentos():
@@ -551,7 +607,6 @@ def meus_agendamentos():
             else:
                 ag['status_calculado'] = 'concluido'
 
-
             total = int(ag['tempo_corte'].total_seconds())
             horas = total // 3600
             minutos = (total % 3600) // 60
@@ -563,11 +618,12 @@ def meus_agendamentos():
                 tempo_formatado = f'{minutos:02d}min'
             ag['tempo_formatado'] = tempo_formatado
 
-        return render_template('clientes/meus-agendamentos.html', agendamento = resultado)
+        return render_template('clientes/meus-agendamentos.html', agendamento=resultado)
 
     except Exception as erro:
         logger.exception('Erro ao listar agendamentos do cliente')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
+
 
 @cliente_routes.route('/cancelar-agendamento', methods=['POST'])
 def cancelar_agendamento():
@@ -588,11 +644,11 @@ def cancelar_agendamento():
         FROM agendamentos
         WHERE id = %s AND usuario_id = %s
         '''
-        resultado = db.obter_dados(hora_agendamento, (agendamento_id, usuario_id,))
+        resultado = db.obter_dados(
+            hora_agendamento, (agendamento_id, usuario_id,))
 
         if not resultado:
             return jsonify({'erro': 'Agendamento não encontrado'}), 404
-
 
         status = resultado[0]['status']
         data_hora = resultado[0]['data_hora']
@@ -607,7 +663,8 @@ def cancelar_agendamento():
         AND status = 'aguardando' AND data_hora > %s
         """
         resultado_sql = db.executar_query(
-            sql_guardar_dados, (agendamento_id, usuario_id, agora + PRAZO_CANCELAMENTO)
+            sql_guardar_dados, (agendamento_id, usuario_id,
+                                agora + PRAZO_CANCELAMENTO)
         )
 
         if resultado_sql:
@@ -617,6 +674,7 @@ def cancelar_agendamento():
     except Exception as erro:
         logger.exception('Erro ao cancelar agendamento do cliente')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
+
 
 @cliente_routes.route('/footer')
 def pagina_footer():

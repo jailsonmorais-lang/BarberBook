@@ -9,20 +9,23 @@
 <section>
     <div class="div-section">
         <h2 class="titulo-secundario"> Faça seu Cadastro</h2>
-        <form id="form-cadastro" novalidate>
+        <form id="form-cadastro" novalidate
+        method="post"
+        action="{{ url_for('cliente.pagina_cadastro') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="form-login">
                 <label for="nome-criar" class="label cadastrar">Nome</label>
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/user.svg') }}" alt="criar-nome" class="icone"
                         loading="lazy">
-                    <input type="text" name="nome-criar" id="nome-criar" placeholder="Jheison Morais" required>
+                    <input type="text" name="nome" id="nome-criar" placeholder="Jheison Morais" required>
                 </div>
                 <small id="nome-error" class="error-message" aria-live="polite"></small>
                 <label for="email-cadastro" class="label">Email</label>
                 <div class="logar">
                     <img src="{{ url_for('static', filename='/assets/email.svg') }}" alt="email-cadastro" class="icone"
                         loading="lazy">
-                    <input type="email" name="email-cadastro" id="email-cadastro" placeholder="exemplo@exemplo.com"
+                    <input type="email" name="email" id="email-cadastro" placeholder="exemplo@exemplo.com"
                         autocomplete="username" required>
                 </div>
                 <small id="email-error" class="error-message" aria-live="polite"></small>
@@ -30,7 +33,7 @@
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="password-criar"
                         class="icone" loading="lazy">
-                    <input type="password" name="password-criar" id="password-criar" placeholder="**********"
+                    <input type="password" name="senha" id="password-criar" placeholder="**********"
                         autocomplete="new-password" required>
                     <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-cadastro">
                         <img id="icone-olho-criar" src="{{ url_for('static', filename='assets/olho-fechado.svg') }}"
@@ -51,7 +54,7 @@
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="password-criar"
                         class="icone" loading="lazy">
-                    <input type="password" name="password-confirmar" id="password-confirmar" placeholder="**********"
+                    <input type="password" name="senha" id="password-confirmar" placeholder="**********"
                         autocomplete="new-password" required>
                     <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-confirmar">
                         <img id="icone-olho-confirmar" src="{{ url_for('static', filename='assets/olho-fechado.svg') }}"

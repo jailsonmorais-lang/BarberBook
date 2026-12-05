@@ -5,13 +5,16 @@
     <div class="div-section">
 
         <h2 class="titulo-secundario">Recuperar Senha</h2>
-        <form id="form-recuperacao" novalidate>
+        <form id="form-recuperacao" novalidate
+        method="post"
+        action="{{ url_for('cliente.pagina_recuperar_senha') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="form-login">
                 <label for="email-recuperar" class="label">Email Cadastrado</label>
                 <div class="logar">
                     <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email-recuperar"
                         class="icone" loading="lazy">
-                    <input type="email" name="email-recuperar" id="whatsapp-recuperar" placeholder="exemplo@exemplo.com"
+                    <input type="email" name="email" id="email-recuperar" placeholder="exemplo@exemplo.com"
                         required>
                 </div>
                 <small id="erro-email-recuperar" class="error-message" role="status" aria-live="polite"></small>

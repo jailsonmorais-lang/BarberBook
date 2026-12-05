@@ -412,12 +412,12 @@ def adm_agendar_balcao():
 
         descricao, minutos, preco = SERVICOS[corte_nome]
         fim_agendamento = data_hora + timedelta(minutes=minutos)
-        fim_expediente = datetime.combine(
-            data_hora.date(),
-            datetime.strptime(regra_dia[1], '%H:%M').time()
-        )
-        if fim_agendamento > fim_expediente:
-            return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
+        # fim_expediente = datetime.combine(
+        #     data_hora.date(),
+        #     datetime.strptime(regra_dia[1], '%H:%M').time()
+        # )
+        # if fim_agendamento > fim_expediente:
+        #     return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
 
         barbeiro = BARBEIROS[barbeiro_id]
         conflito = '''

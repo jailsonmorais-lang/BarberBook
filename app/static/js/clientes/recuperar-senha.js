@@ -1,6 +1,6 @@
 
 const btnEnviarCodigo = document.querySelector('a#enviarcodigo')
-let emailRecupera = document.querySelector('input#whatsapp-recuperar')
+let emailRecupera = document.querySelector('input#email-recuperar')
 const respostaRecuperaSenha = document.querySelector('div#erro-recupera-senha')
 const formRecuperacao = document.querySelector('#form-recuperacao')
 let codigo = document.querySelector('input#codigo')

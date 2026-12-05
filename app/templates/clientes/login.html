@@ -8,53 +8,55 @@
 <section>
     <div class="div-section">
         <h2 class="titulo-secundario">Faça seu Login</h2>
-        <form id="form-login" novalidate method="post" action="/dashboard">
+        <form id="form-login" novalidate method="post" action="{{ url_for('cliente.pagina_inicial') }}">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="form-login">
-                    <label for="email-login" class="label">Email </label>
-                    <div class="logar">
-                        <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
-                            loading="lazy">
-                        <input type="email" name="email-login" id="email-login" placeholder="exemplo@exemplo.com"
-                            autocomplete="email" required>
-                    </div>
-                    <small id="erro-email-login" class="error-message" role="status" aria-live="polite"></small>
-                    <label for="password-login" class="label">Senha </label>
-                    <div class="logar">
-                        <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="Senha-login"
-                            class="icone" loading="lazy">
-                        <input type="password" name="password-login" id="password-login" placeholder="**********"
-                            autocomplete="current-password" required>
-                        <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login">
-                            <img id="icone-olho-login" src="{{ url_for('static', filename='assets/olho-fechado.svg') }}"
-                                alt="mostrar senha" class="icone" loading="lazy">
-                        </button>
-                    </div>
-                    <div class="regras-senha">
-                        <ul>
-                            <h3>A senha deve conter</h3>
-                            <li>Mínimo 8 Caracteres</li>
-                            <li>1 letra maiúscula</li>
-                            <li>1 letra minúscula</li>
-                            <li>1 caracter númerico</li>
-                            <li>1 caracter especial</li>
-                        </ul>
-                    </div>
-                    <div id="cadastreSe">
-                        <p>Não tem conta? <a href="{{ url_for('cliente.pagina_cadastro') }}">Cadastre-se</a></p>
-                        <a href="{{ url_for('cliente.pagina_recuperar_senha') }}">Esqueci a senha</a>
-                    </div>
-                    <div id="erro-login" class="erro feedback-login" role="status" aria-live="polite"></div>
-                    <div id="login-google">
-                        <a class="sparkle-button" href="/login/google">
-                            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
-                                alt="Google Logo">
-                            Entrar com Google</a>
-                    </div>
+                <label for="email-login" class="label">Email </label>
+                <div class="logar">
+                    <img src="{{ url_for('static', filename='assets/email.svg') }}" alt="email" class="icone"
+                        loading="lazy">
+                    <input type="email" name="email" id="email-login" placeholder="exemplo@exemplo.com"
+                        autocomplete="email" required>
+                </div>
+                <small id="erro-email-login" class="error-message" role="status" aria-live="polite"></small>
+                <label for="password-login" class="label">Senha </label>
+                <div class="logar">
+                    <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="Senha-login" class="icone"
+                        loading="lazy">
+                    <input type="password" name="senha" id="password-login" placeholder="**********"
+                        autocomplete="current-password" required>
+                    <button type="button" class="btn-mostrar-senha" id="btn-mostrar-senha-login">
+                        <img id="icone-olho-login" src="{{ url_for('static', filename='assets/olho-fechado.svg') }}"
+                            alt="mostrar senha" class="icone" loading="lazy">
+                    </button>
+                </div>
+                <div class="regras-senha">
+                    <ul>
+                        <h3>A senha deve conter</h3>
+                        <li>Mínimo 8 Caracteres</li>
+                        <li>1 letra maiúscula</li>
+                        <li>1 letra minúscula</li>
+                        <li>1 caracter númerico</li>
+                        <li>1 caracter especial</li>
+                    </ul>
+                </div>
+                <div id="cadastreSe">
+                    <p>Não tem conta? <a href="{{ url_for('cliente.pagina_cadastro') }}">Cadastre-se</a></p>
+                    <a href="{{ url_for('cliente.pagina_recuperar_senha') }}">Esqueci a senha</a>
+                </div>
+                <div id="erro-login" class="erro feedback-login" role="status" aria-live="polite">
+                    {{ erro_login|default('',true) }}
+                </div>
+                <div id="login-google">
+                    <a class="sparkle-button" href="/login/google">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
+                            alt="Google Logo">
+                        Entrar com Google</a>
+                </div>
 
-                    <div class="botao-login">
-                        <button id="btn-login" type="submit">Login</button>
-                    </div>
+                <div class="botao-login">
+                    <button id="btn-login" type="submit">Login</button>
+                </div>
             </div>
         </form>
     </div>

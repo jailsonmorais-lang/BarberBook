@@ -6,12 +6,15 @@
 <section>
     <div class="div-section">
         <h2 class="titulo-secundario">Crie uma nova Senha</h2>
-        <form id="form-criar-senha" class="form-login">
+        <form id="form-criar-senha" class="form-login"
+        method="post"
+        action="{{ url_for('cliente.pagina_criar_senha') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <label for="nova-senha" class="label">Nova senha</label>
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="nova-senha" class="icone"
                     loading="lazy">
-                <input type="password" name="nova-senha" id="nova-senha" placeholder="**********" autocomplete="new-password">
+                <input type="password" name="senha" id="nova-senha" placeholder="**********" autocomplete="new-password">
                 <button type="button" class="btn-mostrar-senha" id="btn-mostrar-nova-senha">
                     <img id="icone-olho-nova-senha" src="{{ url_for('static', filename='assets/olho-fechado.svg') }}"
                         alt="mostrar senha" class="icone" loading="lazy">
@@ -31,7 +34,7 @@
             <div class="logar">
                 <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="nova-senha" class="icone"
                     loading="lazy">
-                <input type="password" name="confirmar-nova-senha" id="confirmar-nova-senha" placeholder="**********" autocomplete="new-password"
+                <input type="password" name="senha" id="confirmar-nova-senha" placeholder="**********" autocomplete="new-password"
                     required>
                 <button type="button" class="btn-mostrar-senha" id="btn-mostrar-nova-senha-confirmar">
                     <img id="icone-olho-confirmar-nova-senha"

@@ -35,7 +35,7 @@ def gerar_grade_horarios(data_alvo):
     intervalo = timedelta(minutes=min_intervalo)
 
     grade = []
-    while atual < fim:
+    while atual <= fim:
         grade.append(atual.strftime('%H:%M'))
         atual += intervalo
 
