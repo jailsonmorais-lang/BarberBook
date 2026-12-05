@@ -89,17 +89,11 @@ BarberBook/
 ### Instalação
 
 ```bash
-# Clone o repositório
 git clone https://github.com/jailsonmorais-lang/Novo-Projeto-Barbearia.git
 cd Novo-Projeto-Barbearia
 
-# Instale as dependências
 pip install -r requirements.txt
 
-# Crie um arquivo .env na raiz do projeto
-# Adicione nele as variáveis de ambiente listadas abaixo
-
-# Rode o servidor
 python main.py
 ```
 

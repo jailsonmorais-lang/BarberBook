@@ -13,7 +13,7 @@ def create_app():
         os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
         os.environ['OAUTHLIB_RELAX_TOKEN_SCOPE'] = '1'
 
-    # Aqui o Flask entende que deve olhar para dentro da pasta 'app'
+
     app = Flask(__name__,
                 instance_relative_config=True,
                 template_folder='templates',
@@ -35,7 +35,7 @@ def create_app():
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        SESSION_COOKIE_SECURE=os.getenv('FLASK_ENV') == 'production'
+        SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'false').lower() == 'true'
     )
 
     @app.before_request
@@ -58,7 +58,7 @@ def create_app():
             session['_csrf_token'] = secrets.token_urlsafe(32)
         return {'csrf_token': session['_csrf_token']}
 
-    # Importa as rotas (Isso evita erros de importação circular)
+
     from .clientes_routes import cliente_routes
     from .painel_routes import adm_routes
 

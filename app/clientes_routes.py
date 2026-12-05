@@ -16,7 +16,7 @@ import os
 import re
 import logging
 
-# criamos um "Mapa de Rotas" (Bluerprint)
+
 cliente_routes = Blueprint('cliente', __name__)
 logger = logging.getLogger(__name__)
 
@@ -134,14 +134,14 @@ def pagina_inicial():
 
             senha_bytes = dados_login['senha'].encode('utf-8')
             senha_hash_banco = resultado[0]['senha']
-            
+
             if resultado[0]['senha'] == 'GOOGLE_AUTH':
                 return jsonify({'erro': 'Email ou senha inválido!'}), 401
-            
+
             senha_correta = bcrypt.checkpw(
                 senha_bytes, senha_hash_banco.encode('utf-8'))
 
-            
+
             if not senha_correta:
                 return jsonify({'erro': 'Email ou senha inválido!'}), 401
             else:
@@ -158,7 +158,6 @@ def pagina_inicial():
         return render_template('clientes/login.html')
 
 
-""" ROTA PARA CADASTRO """
 @cliente_routes.route('/cadastro', methods=['GET', 'POST'])
 def pagina_cadastro():
     if request.method == 'POST':
@@ -200,7 +199,7 @@ def pagina_cadastro():
             INSERT INTO usuarios (nome, email, senha, whatsapp)
             VALUES (%s, %s, %s, %s)
             """
-            
+
             valores = (
                 nome,
                 email,
@@ -225,7 +224,6 @@ def pagina_cadastro():
         return render_template('clientes/cadastro.html')
 
 
-""" ROTA PARA VALIDAR EMAIL PARA RECEBER O CÓDIGO DE RECUPERAÇÃO DE SENHA """
 @cliente_routes.route('/recuperacao-de-senha', methods=['GET', 'POST'])
 def pagina_recuperar_senha():
     if request.method == 'GET':
@@ -278,7 +276,6 @@ def pagina_recuperar_senha():
     return render_template('clientes/recuperacao-de-senha.html')
 
 
-""" ROTA PARA VALIDAR CÓDIGO DE RECUPERAÇÃO DE SENHA """
 @cliente_routes.route('/validar-codigo', methods=['POST'])
 def validar_codigo():
     try:
@@ -331,7 +328,6 @@ def validar_codigo():
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
-""" ROTA PARA CRIAR NOVA SENHA """
 @cliente_routes.route('/criar-senha', methods=['GET', 'POST'])
 def pagina_criar_senha():
     if request.method == 'POST':
@@ -456,8 +452,8 @@ def pagina_agendamentos():
                 agendar = db.executar_query(sql_agendar, valores)
                 if agendar:
                     return jsonify({'mensagem': 'Agendamento realizado com sucesso!', 'id': agendar}), 200
-                
-                
+
+
                 else:
                     return jsonify({'erro': 'Agendamento não finalizado!'}), 400
 
@@ -469,7 +465,8 @@ def pagina_agendamentos():
     else:
         if not session.get('usuario_id'):
             return redirect('/')
-        return render_template('clientes/agendamentos.html')
+        return render_template('clientes/agendamentos.html',
+                               hoje=datetime.now().strftime('%Y-%m-%d'))
 
 
 @cliente_routes.route('/consulta-horarios', methods=['GET'])
@@ -505,7 +502,7 @@ def consultar_horarios():
             return jsonify({'erro': 'Data ou duração inválida.'}), 400
         logger.exception('Erro ao consultar horários')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
-    
+
 
 @cliente_routes.route('/confirmacao', methods=['GET'])
 def confirmacao():
@@ -517,7 +514,7 @@ def confirmacao():
 
         if not resultado:
             return redirect('/meus-agendamentos')
-            
+
         return render_template('clientes/confirmacao.html', agendamento = resultado[0])
     except Exception as erro:
         logger.exception('Erro ao abrir confirmação do agendamento')
@@ -529,7 +526,7 @@ def meus_agendamentos():
         id_usuario = session.get('usuario_id')
         if not id_usuario:
             return redirect('/')
-        
+
         agora = agora_brasilia()
         agendamentos = '''
         SELECT * FROM agendamentos
@@ -592,11 +589,11 @@ def cancelar_agendamento():
         WHERE id = %s AND usuario_id = %s
         '''
         resultado = db.obter_dados(hora_agendamento, (agendamento_id, usuario_id,))
-        
+
         if not resultado:
             return jsonify({'erro': 'Agendamento não encontrado'}), 404
-        
-        
+
+
         status = resultado[0]['status']
         data_hora = resultado[0]['data_hora']
         agora = agora_brasilia()
@@ -616,7 +613,7 @@ def cancelar_agendamento():
         if resultado_sql:
             return jsonify({'mensagem': 'Agendamento cancelado com sucesso!'})
         return jsonify({'erro': 'O agendamento mudou de estado e não pôde ser cancelado.'}), 409
-        
+
     except Exception as erro:
         logger.exception('Erro ao cancelar agendamento do cliente')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
@@ -624,15 +621,3 @@ def cancelar_agendamento():
 @cliente_routes.route('/footer')
 def pagina_footer():
     return render_template('clientes/footer.html')
-
-
-''' ROTAS ADMINISTRATIVAS '''
-# @cliente_routes.route('/painel', methods=['GET'])
-# def painel():
-#     return render_template('painel.html',
-#                            user={'nome': 'Jheison'},
-#                            total_agendamentos=10,
-#                            total_usuarios=50,
-#                            novos_usuarios=20,
-#                            total_cancelamentos=5
-#                            )

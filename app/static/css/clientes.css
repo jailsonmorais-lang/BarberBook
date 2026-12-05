@@ -3,10 +3,10 @@
     padding: 0;
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
-    /* Remove o highlight padrão do navegador mobile */
+
 }
 
-/* VARIÁVEIS */
+
 :root {
     --grafite-fundo: #101113;
     --grafite-suave: #17191d;
@@ -43,7 +43,7 @@
     --transicao: 220ms ease;
 }
 
-/* ESTILOS GERAIS */
+
 
 @keyframes fadeIn {
     from {
@@ -109,7 +109,7 @@ main {
     gap: 28px;
 }
 
-/* ESTILIZAÇÃO DE TITULOS */
+
 
 .titulo-principal {
     font-size: 2.5rem;
@@ -147,7 +147,7 @@ a:hover {
     color: var(--branco-perola);
 }
 
-/* TELA 1 LOGIN */
+
 .logo img {
     width: 100%;
     height: 300px;
@@ -440,14 +440,60 @@ textarea::placeholder {
     margin-top: 24px;
 }
 
-.botao-login button {
+button:not(.nav-button),
+.sparkle-button,
+.div-informacoes-cortes-agendar,
+.btn-agendar-pelo-whatsApp,
+#btn-ver-servicos,
+#btn-agendar-agora {
     position: relative;
+    overflow: hidden;
+}
+
+button:not(.nav-button)::before,
+.sparkle-button::before,
+.div-informacoes-cortes-agendar::before,
+.btn-agendar-pelo-whatsApp::before,
+#btn-ver-servicos::before,
+#btn-agendar-agora::before {
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    content: "";
+    pointer-events: none;
+    transform: skewX(-20deg);
+    transition: left 0.55s ease;
+}
+
+@media (hover: hover) {
+    button:not(.nav-button):not(:disabled):hover::before,
+    .sparkle-button:hover::before,
+    .div-informacoes-cortes-agendar:hover::before,
+    .btn-agendar-pelo-whatsApp:hover::before,
+    #btn-ver-servicos:hover::before,
+    #btn-agendar-agora:hover::before {
+        left: 130%;
+    }
+
+    .sparkle-button:hover,
+    .div-informacoes-cortes-agendar:hover,
+    .btn-agendar-pelo-whatsApp:hover,
+    #btn-ver-servicos:hover,
+    #btn-agendar-agora:hover {
+        box-shadow: var(--sombra-dourada);
+        transform: translateY(-2px);
+    }
+}
+
+.botao-login button {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 100%;
     min-height: 50px;
-    overflow: hidden;
     padding: 12px 20px;
     color: #17130b;
     background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
@@ -463,27 +509,11 @@ textarea::placeholder {
         box-shadow var(--transicao), filter var(--transicao);
 }
 
-.botao-login button::before {
-    position: absolute;
-    top: 0;
-    left: -110%;
-    width: 70%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    content: "";
-    transform: skewX(-20deg);
-    transition: left 0.55s ease;
-}
-
 .botao-login button:hover {
     background: linear-gradient(135deg, #f7d99d, #e0b86e);
     box-shadow: 0 10px 27px rgba(214, 173, 98, 0.27);
     filter: brightness(1.04);
     transform: translateY(-2px);
-}
-
-.botao-login button:hover::before {
-    left: 130%;
 }
 
 .botao-login button:active {
@@ -572,18 +602,22 @@ button:disabled {
 }
 
 #erro-login.feedback-login.mensagem-erro:not(:empty) {
+    text-align: center;
     color: #f0a5a5;
     background: rgba(228, 107, 107, 0.1);
     border: 1px solid rgba(228, 107, 107, 0.3);
+    padding: 11px 13px;
 }
 
 #erro-login.feedback-login.mensagem-sucesso:not(:empty) {
     color: #a7e4c2;
     background: rgba(54, 179, 126, 0.12);
     border: 1px solid rgba(54, 179, 126, 0.32);
+    padding: 11px 13px;
 }
 
 #cadastreSe {
+    padding-bottom: 10px;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -662,7 +696,7 @@ input::-webkit-inner-spin-button {
     -webkit-appearance: none;
 }
 
-/* TELA 5: DASHBOARDE - HOME */
+
 #section-dashboard div.logo {
     display: flex;
     justify-content: center;
@@ -747,6 +781,7 @@ div #section-dashboard p {
     padding: 0 20px;
     border-radius: 30px;
     border: solid 1px var(--borda-clara);
+    transition: transform var(--transicao), background var(--transicao), color var(--transicao), box-shadow var(--transicao);
 }
 
 
@@ -776,7 +811,7 @@ div #section-dashboard p {
     padding: 0 10px;
     border-radius: 30px;
     border: 1px solid var(--dourado);
-    transition: transform var(--transicao);
+    transition: transform var(--transicao), background var(--transicao), color var(--transicao), box-shadow var(--transicao);
 }
 
 #btn-agendar-agora a img {
@@ -906,6 +941,7 @@ div #section-dashboard p {
     justify-content: center;
     align-items: center;
     border-radius: 10px;
+    transition: transform var(--transicao), box-shadow var(--transicao), background var(--transicao), color var(--transicao);
 }
 
 .div-informacoes-cortes-agendar:hover {
@@ -940,7 +976,7 @@ span.precos {
     border-radius: 10px;
 }
 
-/* ====== FEEDBACK AO CLICAR (ACTIVE) ====== */
+
 
 button:active {
     color: var(--grafite-fundo);
@@ -993,7 +1029,7 @@ div.div-section-agendamentos .dashboard-back-link:active {
     transform: translateY(0);
 }
 
-/* ====== FEEDBACK AO PASSAR O MOUSE (HOVER) ====== */
+
 
 @media (hover:hover) {
 
@@ -1001,7 +1037,8 @@ div.div-section-agendamentos .dashboard-back-link:active {
         color: var(--grafite-fundo);
         background-color: var(--dourado);
         box-shadow: var(--sombra-dourada);
-        transform: translateY(-1px);
+        filter: brightness(1.04);
+        transform: translateY(-2px);
     }
 
     #btn-ver-servicos:hover a img {
@@ -1052,7 +1089,7 @@ div.div-section-agendamentos .dashboard-back-link:active {
     }
 }
 
-/* ===== RESPONSIVO - MOBILE (até 480px) ===== */
+
 @media (max-width: 480px) {
     body {
         padding-top: 90px;
@@ -1077,7 +1114,7 @@ div.div-section-agendamentos .dashboard-back-link:active {
 
 }
 
-/* ===== RESPONSIVO - TABLET (481px até 768px) ===== */
+
 @media (min-width: 481px) and (max-width: 768px) {
     .container {
         width: 100%;
@@ -1086,7 +1123,7 @@ div.div-section-agendamentos .dashboard-back-link:active {
     }
 }
 
-/* ===== RESPONSIVO - DESKTOP (769px acima) ===== */
+
 @media (min-width: 769px) {
     .container {
         max-width: 600px;
@@ -1105,7 +1142,7 @@ div.div-section-agendamentos .dashboard-back-link:active {
 
     .cortes-text-cards {
         height: 300px;
-        /* Desktop */
+
     }
 }
 
@@ -1150,6 +1187,7 @@ div.heding-p-button-whatsapp #agende-seu-horario {
     width: auto;
     font-size: 1.2rem;
     padding: 10px 10px;
+    transition: transform var(--transicao), box-shadow var(--transicao);
 }
 
 .icone-btn-whatsapp {
@@ -1305,7 +1343,7 @@ footer.dashboard h3 {
     }
 }
 
-/* TELA AGENDAMENTO */
+
 
 .div-section-agendamentos h2 {
     margin-top: 5px;
@@ -1382,7 +1420,7 @@ section.secao-barbeiro label {
     margin: 15px 0 5px 0;
 }
 
-/* ===== SELECT DE BARBEIRO ===== */
+
 
 select#barbeiro-select {
     width: min(100%, 320px);
@@ -1416,7 +1454,7 @@ select#barbeiro-select:focus {
     box-shadow: var(--sombra-dourada);
 }
 
-/* Estilizar as opções dentro do select */
+
 select#barbeiro-select option {
     background-color: var(--fundo-secundario);
     color: var(--texto-principal);
@@ -1428,7 +1466,7 @@ select#barbeiro-select option:checked {
     color: var(--grafite-fundo);
 }
 
-/* ===== INPUT DATE E TIME ===== */
+
 
 input#agendamento-data,
 input#agendamento-hora {
@@ -1464,13 +1502,13 @@ input#agendamento-hora:focus {
     box-shadow: var(--sombra-dourada);
 }
 
-/* Estilizar o placeholder (texto de exemplo) */
+
 input#agendamento-data::placeholder,
 input#agendamento-hora::placeholder {
     color: var(--texto-desativado);
 }
 
-/* Estilizar o calendário/hora (alguns navegadores) */
+
 input#agendamento-data::-webkit-calendar-picker-indicator {
     cursor: pointer;
 }
@@ -1484,7 +1522,7 @@ input#agendamento-hora {
     color-scheme: dark;
 }
 
-/* ===== TEXTAREA OBSERVAÇÕES ===== */
+
 
 textarea#agendamento-observacoes {
     max-width: 300px;
@@ -1517,7 +1555,7 @@ textarea#agendamento-observacoes:focus {
     box-shadow: var(--sombra-dourada);
 }
 
-/* Estilizar o placeholder */
+
 textarea#agendamento-observacoes::placeholder {
     color: var(--texto-desativado);
 }
@@ -1643,6 +1681,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
 }
 
 #login-google {
+    padding: 15px;
     display: flex;
     margin: 0 auto;
     position: static;
@@ -1667,7 +1706,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     white-space: nowrap;
     border-radius: 100px;
     box-shadow: none;
-    transition: background var(--transicao), border-color var(--transicao), transform var(--transicao);
+    transition: background var(--transicao), border-color var(--transicao), transform var(--transicao), box-shadow var(--transicao);
 }
 
 .sparkle-button img {
@@ -1685,7 +1724,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     color: var(--grafite-fundo);
 }
 
-/* ===== TELA DE CONFIRMAÇÃO ===== */
+
 
 #confirmacao-container {
     display: flex;
@@ -1718,7 +1757,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     }
 }
 
-/* HEADER */
+
 .confirmacao-header {
     background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
     padding: 2.5rem 2rem;
@@ -1762,7 +1801,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     font-size: 0.9rem;
 }
 
-/* BODY */
+
 .confirmacao-body {
     padding: 1.5rem 2rem;
 }
@@ -1802,7 +1841,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     margin: 0.5rem 0;
 }
 
-/* FOOTER */
+
 .confirmacao-footer {
     padding: 1.5rem 2rem 2rem;
     text-align: center;
@@ -1837,7 +1876,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     box-shadow: var(--sombra-dourada);
 }
 
-/* ===== TELA DE MEUS AGENDAMENTOS ===== */
+
 #meus-agendamentos-container {
     padding: 2rem 1rem;
     max-width: 480px;
@@ -1859,8 +1898,8 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     margin-top: 3rem;
 }
 
-/* CARD */
-/* ===== CARD BASE (neutro) ===== */
+
+
 .card-agendamento {
     --cor-status-rgb: 214, 173, 98;
     background: linear-gradient(145deg, var(--grafite-superficie), var(--grafite-fundo));
@@ -1878,13 +1917,13 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     transform: translateY(-1px);
 }
 
-/* ===== CADA STATUS SÓ TROCA A COR ===== */
+
 .card-agendamento.aguardando { --cor-status-rgb: 245, 185, 66; }
 .card-agendamento.atendimento { --cor-status-rgb: 56, 189, 248; }
 .card-agendamento.concluido { --cor-status-rgb: 52, 211, 153; }
 .card-agendamento.cancelado { --cor-status-rgb: 248, 113, 113; opacity: 0.8; }
 
-/* leve tom da cor do status por cima do fundo neutro */
+
 .card-agendamento.aguardando,
 .card-agendamento.atendimento,
 .card-agendamento.concluido,
@@ -1894,20 +1933,20 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
         linear-gradient(145deg, var(--grafite-superficie), var(--grafite-fundo));
 }
 
-/* ===== ETIQUETA DE STATUS ===== */
+
 .resumo-status {
     color: rgb(var(--cor-status-rgb));
     background: rgba(var(--cor-status-rgb), 0.15);
     border: 1px solid rgba(var(--cor-status-rgb), 0.4);
 }
 
-/* ===== PREÇOS NA COR DO STATUS ===== */
+
 .resumo-preco,
 .destaque-preco {
     color: rgb(var(--cor-status-rgb));
 }
 
-/* RESUMO */
+
 .card-resumo {
     display: flex;
     align-items: center;
@@ -1981,7 +2020,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     transform: rotate(180deg);
 }
 
-/* DETALHES */
+
 .card-detalhes {
     display: none;
     padding: 0 1.2rem 1.2rem;
@@ -1999,7 +2038,7 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     gap: 1rem;
 }
 
-/* BOTÃO CANCELAR */
+
 .card-acoes {
     margin-top: 1rem;
 }
@@ -2014,16 +2053,113 @@ div#foto-do-barbeiro-selecionado img.img-barbeiro::before {
     font-size: 0.9rem;
     font-weight: 600;
     cursor: pointer;
-    transition: background 0.2s;
+    transition: transform var(--transicao), background 0.2s, box-shadow var(--transicao);
 }
 
 .btn-cancelar:hover {
     background: rgba(226, 75, 74, 0.2);
 }
 
-/* NAVBAR DASHBOARD */
+.btn-cancelar:active {
+    color: #E24B4A;
+    background: rgba(226, 75, 74, 0.2);
+}
 
-/* Background Pattern */
+.modal-cancelar-agendamento {
+    width: min(420px, calc(100vw - 32px));
+    max-width: calc(100vw - 32px);
+    margin: auto;
+    padding: clamp(22px, 5vw, 30px);
+    color: var(--texto-principal);
+    background: linear-gradient(145deg, var(--grafite-superficie), var(--grafite-suave));
+    border: 1px solid rgba(214, 173, 98, 0.42);
+    border-radius: 18px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 24px rgba(214, 173, 98, 0.12);
+}
+
+.modal-cancelar-agendamento[open] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    animation: modal-cancelar-entrar 0.22s ease-out;
+}
+
+.modal-cancelar-agendamento::backdrop {
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+}
+
+.modal-cancelar-agendamento h3,
+.modal-cancelar-agendamento p {
+    grid-column: 1 / -1;
+}
+
+.modal-cancelar-agendamento h3 {
+    margin: 0;
+    color: var(--dourado-claro);
+    font-size: 1.3rem;
+}
+
+.modal-cancelar-agendamento p {
+    margin: 0 0 8px;
+    color: var(--texto-secundario);
+    font-size: 0.94rem;
+    line-height: 1.55;
+}
+
+.modal-cancelar-agendamento button {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+}
+
+.modal-cancelar-agendamento .btn-confirmar-cancelamento {
+    color: #fff;
+    background: linear-gradient(135deg, #d86a6a, #ad3434);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 6px 18px rgba(228, 107, 107, 0.18);
+}
+
+.modal-cancelar-agendamento .btn-confirmar-cancelamento:hover {
+    color: #fff;
+    background: linear-gradient(135deg, #e27b7b, #bd4141);
+    box-shadow: 0 10px 24px rgba(228, 107, 107, 0.26);
+    transform: translateY(-2px);
+}
+
+.modal-cancelar-agendamento .btn-recusar-cancelamento {
+    color: var(--texto-principal);
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid var(--borda-clara);
+    box-shadow: none;
+}
+
+.modal-cancelar-agendamento .btn-recusar-cancelamento:hover {
+    color: var(--texto-principal);
+    background: var(--grafite-hover);
+    border-color: rgba(214, 173, 98, 0.55);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
+    transform: translateY(-2px);
+}
+
+@keyframes modal-cancelar-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+
+
+
 body::before {
     content: '';
     position: fixed;
@@ -2044,7 +2180,7 @@ body > main {
     z-index: 1;
 }
 
-/* Navigation Container */
+
 .navbar {
     position: fixed;
     top: 2rem;
@@ -2070,7 +2206,7 @@ body > main {
     min-width: 0;
 }
 
-/* Navigation Items */
+
 .nav-item {
     position: relative;
     text-decoration: none;
@@ -2108,7 +2244,7 @@ body > main {
     transform: none;
 }
 
-/* Floating Background */
+
 .floater {
     position: absolute;
     top: 0;
@@ -2122,7 +2258,7 @@ body > main {
     box-shadow: var(--sombra-dourada);
 }
 
-/* Icon Container */
+
 .icon {
     position: relative;
     z-index: 2;
@@ -2142,7 +2278,7 @@ body > main {
     transition: all 0.3s ease;
 }
 
-/* Special Logout Button */
+
 .logout-button .floater {
     background: linear-gradient(135deg, var(--erro), #DC2626);
 }
@@ -2151,7 +2287,7 @@ body > main {
     border-color: rgba(239, 68, 68, 0.3);
 }
 
-/* Labels */
+
 .nav-label {
     position: absolute;
     bottom: -2.5rem;
@@ -2224,7 +2360,7 @@ body > main {
     margin: 0;
 }
 
-/* Logo/Brand */
+
 .brand::after {
     content: '✂';
     margin-left: 0.5rem;
@@ -2242,7 +2378,7 @@ body > main {
 }
 
 
-/* Demo Content */
+
 .demo-content {
     display: flex;
     align-items: center;
@@ -2266,7 +2402,7 @@ body > main {
     font-size: 1.1rem;
 }
 
-/* Responsive Design */
+
 @media (max-width: 640px) {
     .navbar {
         width: calc(100vw - 16px);
@@ -2337,7 +2473,7 @@ body > main {
     }
 }
 
-/* Agendamento: etapas em cartões com hierarquia visual */
+
 body:has(.div-section-agendamentos) .container {
     width: min(100%, 900px);
     max-width: 900px;
@@ -2602,6 +2738,7 @@ section.secao-observacoes textarea#agendamento-observacoes {
 }
 
 div#agendar-agora #erro-agendamento:not(:empty) {
+    text-align: center;
     grid-column: 1 / -1;
     padding: 12px 14px;
     color: #f0a5a5;
@@ -2663,7 +2800,7 @@ div#agendar-agora .secao-botao button {
     }
 }
 
-/* Dashboard do cliente */
+
 body:has(#dashboard) .container {
     width: min(100%, 1120px);
     max-width: 1120px;

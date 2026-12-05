@@ -8,7 +8,8 @@
 <section>
     <div class="div-section">
         <h2 class="titulo-secundario">Faça seu Login</h2>
-        <form id="form-login">
+        <form id="form-login" novalidate method="post" action="/dashboard">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <div class="form-login">
                     <label for="email-login" class="label">Email </label>
                     <div class="logar">
@@ -17,6 +18,7 @@
                         <input type="email" name="email-login" id="email-login" placeholder="exemplo@exemplo.com"
                             autocomplete="email" required>
                     </div>
+                    <small id="erro-email-login" class="error-message" role="status" aria-live="polite"></small>
                     <label for="password-login" class="label">Senha </label>
                     <div class="logar">
                         <img src="{{ url_for('static', filename='assets/password.svg') }}" alt="Senha-login"

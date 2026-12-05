@@ -56,13 +56,23 @@
 
             {% if ag.status_calculado == 'aguardando' %}
             <div class="card-acoes">
-                <button class="btn-cancelar" data-id="{{ ag.id }}">
-                    Cancelar Agendamento
+                <button type="button" class="btn-cancelar" data-id="{{ ag.id }}">
+                    Cancelar agendamento
                 </button>
+
+                <dialog class="modal-cancelar-agendamento">
+                    <h3>Cancelar agendamento?</h3>
+                    <p>Deseja realmente cancelar este agendamento?</p>
+
+                    <button type="button" class="btn-confirmar-cancelamento">
+                        Sim, cancelar
+                    </button>
+                    <button type="button" class="btn-recusar-cancelamento">
+                        Não, voltar
+                    </button>
+                </dialog>
             </div>
-            <div class="cancelamento">
-                
-            </div>
+            <div class="cancelamento" aria-live="polite"></div>
             {% endif %}
         </div>
 
@@ -75,5 +85,5 @@
 {% endblock %}
 
 {% block scripts %}
-    <script src="{{  url_for('static', filename='js/clientes/meus-agendamentos.js')  }}" defer></script>
+<script src="{{  url_for('static', filename='js/clientes/meus-agendamentos.js')  }}" defer></script>
 {% endblock %}

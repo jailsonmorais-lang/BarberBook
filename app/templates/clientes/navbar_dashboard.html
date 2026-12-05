@@ -8,7 +8,7 @@
             {% endif %}
         </div>
 
-        <!-- Instagram -->
+
         <a href="https://www.instagram.com/jheison.morais" class="nav-item nav-button" target="_blank"
             rel="noopener noreferrer" aria-label="Abrir Instagram">
             <div class="floater"></div>
@@ -24,7 +24,7 @@
             <span class="nav-label">Instagram</span>
         </a>
 
-        <!-- Agendamentos -->
+
         <a href="{{ url_for('cliente.meus_agendamentos') }}" class="nav-item nav-button"
             aria-label="Ver meus agendamentos">
             <div class="floater"></div>
@@ -40,7 +40,7 @@
             <span class="nav-label">Agendamentos</span>
         </a>
 
-        <!-- WhatsApp -->
+
         <a href="https://wa.me/5561900000000" class="nav-item nav-button" target="_blank"
             rel="noopener noreferrer" aria-label="Falar com a barbearia pelo WhatsApp">
             <div class="floater"></div>
@@ -54,7 +54,7 @@
             <span class="nav-label">WhatsApp</span>
         </a>
 
-        <!-- Logout -->
+
         <form action="{{ url_for('cliente.logout') }}" method="POST" class="nav-item logout-button">
             <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <button type="submit" class="nav-button">

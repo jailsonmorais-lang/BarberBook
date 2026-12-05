@@ -1,20 +1,39 @@
-/* ====== RECUPERAÇÃO DE SENHA ====== */
+
 const btnEnviarCodigo = document.querySelector('a#enviarcodigo')
 let emailRecupera = document.querySelector('input#whatsapp-recuperar')
 const respostaRecuperaSenha = document.querySelector('div#erro-recupera-senha')
 const formRecuperacao = document.querySelector('#form-recuperacao')
 let codigo = document.querySelector('input#codigo')
+const emailErrorRecupera = document.querySelector('#erro-email-recuperar')
 
+function validarEmailRecupera() {
+    const valor = emailRecupera.value.trim()
+    if (!valor) {
+        emailErrorRecupera.textContent = 'Informe seu email'
+        return false
+    }
+    if (!regexEmail.test(valor)) {
+        emailErrorRecupera.textContent = 'Email inválido.'
+        return false
+    }
+    emailErrorRecupera.textContent = ''
+    return true
+}
 
+emailRecupera.addEventListener('blur', validarEmailRecupera)
+emailRecupera.addEventListener('input', () => {
+    if (emailErrorRecupera.textContent) {
+        validarEmailRecupera()
+    }
+})
 
 
 if (btnEnviarCodigo) {
     btnEnviarCodigo.addEventListener('click', (evento) => {
         evento.preventDefault()
-        if (emailRecupera.value.length == 0) {
-            mostrarMensagem(respostaRecuperaSenha, 'Informe o Email!')
-        } else if (!regexEmail.test(emailRecupera.value)) {
-            mostrarMensagem(respostaRecuperaSenha, 'Email invalido!')
+        if (!validarEmailRecupera()) {
+            emailRecupera.focus()
+            return
         } else {
             fetch('/recuperacao-de-senha', {
                 method: 'POST',

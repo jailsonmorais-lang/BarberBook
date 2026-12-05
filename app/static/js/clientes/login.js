@@ -1,8 +1,9 @@
-// Login
-const email = document.querySelector('input#email-login')                 /* Email de login */
-const senha = document.querySelector('input#password-login')              /* Senha de login */
-const respostaLogin = document.querySelector('div#erro-login')            /* div para mostrar reposta no momento do login */
+
+const email = document.querySelector('input#email-login')
+const senha = document.querySelector('input#password-login')
+const respostaLogin = document.querySelector('div#erro-login')
 const formLogin = document.querySelector('#form-login')
+const emailErrorLogin = document.querySelector('#erro-email-login')
 
 function mostrarRespostaLogin(texto, tipo = 'erro') {
     respostaLogin.textContent = texto
@@ -15,16 +16,38 @@ function limparRespostaLogin() {
     respostaLogin.classList.remove('mensagem-erro', 'mensagem-sucesso')
 }
 
+function validarEmailLogin() {
+    const valor = email.value.trim()
+    if (!valor) {
+        emailErrorLogin.textContent = 'Informe seu email'
+        return false
+    }
+
+    if (!regexEmail.test(valor)) {
+        emailErrorLogin.textContent = 'Email inválido.'
+        return false
+    }
+
+    emailErrorLogin.textContent = ''
+    return true
+}
+
+email.addEventListener('blur', validarEmailLogin)
+email.addEventListener('input', () => {
+    if (emailErrorLogin.textContent) {
+        validarEmailLogin()
+    }
+})
+
 if (formLogin) {
     formLogin.addEventListener('input', limparRespostaLogin)
 
     formLogin.addEventListener('submit', (evento) => {
         evento.preventDefault()
         limparRespostaLogin()
-        if (email.value.trim().length === 0) {
-            mostrarRespostaLogin('Campo de Email obrigatório')
-        } else if (!regexEmail.test(email.value)) {
-            mostrarRespostaLogin('Email inválido.')
+        if (!validarEmailLogin()) {
+            email.focus()
+            return
         } else if (senha.value.length < 8) {
             mostrarRespostaLogin('A senha deve conter pelo menos 8 caracteres.')
         } else if (!/[A-Z]/.test(senha.value)) {

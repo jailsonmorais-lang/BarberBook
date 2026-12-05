@@ -122,7 +122,7 @@ if (document.getElementById('corte-nome')) {
                                 b.classList.remove('horario-selecionado')
                             })
                             btn.classList.add('horario-selecionado')
-                            horarioSelecionado = horario // Guarda o horário escolhido
+                            horarioSelecionado = horario
                         }
                         grade.appendChild(btn)
                     })
@@ -167,12 +167,20 @@ if (document.getElementById('corte-nome')) {
         }
     })
 
+    const inputTelefone = document.querySelector('input#cliente-telefone')
+
+    if (inputTelefone) {
+            inputTelefone.addEventListener('input', () => {
+                inputTelefone.value = inputTelefone.value.replace(/\D/g, '')
+            })
+        }
+
     const botaoConfirmar = document.getElementById('btn-confirmar-agendamento')
     const respostaAgendamento = document.querySelector('div#erro-agendamento')
 
     botaoConfirmar.addEventListener('click', () => {
         const nomeCliente = document.querySelector('input#cliente-nome').value
-        const telefoneCliente = document.querySelector('input#cliente-telefone').value
+        const telefoneCliente = inputTelefone ? inputTelefone.value : ''
         const dataAgendamento = document.querySelector('input#agendamento-data').value
         const observacao = document.querySelector('textarea#agendamento-observacoes').value
 

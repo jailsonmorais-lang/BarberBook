@@ -1,9 +1,9 @@
-// Cadastro
-const nomeCadastro = document.querySelector('input#nome-criar')           /* Nome para criar nova conta */
-const emailCadastro = document.querySelector('input#email-cadastro')      /* Email para cadastro */
-const senhaCadastro = document.querySelector('input#password-criar')      /* Senha para cadastro */
-const senhaConfirmar = document.querySelector('input#password-confirmar') /* Confirmar a senha de cadastro */
-const whatsapp = document.querySelector('input#whatsapp')                 /* Whatsapp para cadastro */
+
+const nomeCadastro = document.querySelector('input#nome-criar')
+const emailCadastro = document.querySelector('input#email-cadastro')
+const senhaCadastro = document.querySelector('input#password-criar')
+const senhaConfirmar = document.querySelector('input#password-confirmar')
+const whatsapp = document.querySelector('input#whatsapp')
 const respostaCadastro = document.querySelector('div#erro-cadastro')
 const formCadastro = document.querySelector('#form-cadastro')
 const emailError = document.querySelector('#email-error')

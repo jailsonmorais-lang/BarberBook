@@ -1,4 +1,4 @@
-// CANCELAR AGENDAMENTO
+
 const modalCancelarAgendamento = document.querySelector('#modal-cancelar-agendamento')
 const botoesCancelarAgendamento = document.querySelectorAll('.btn-cancelar')
 const botaoFecharModal = document.querySelector('#btn-fechar-modal-de-cancelamento')

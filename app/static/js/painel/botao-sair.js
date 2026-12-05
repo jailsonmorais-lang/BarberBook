@@ -1,4 +1,4 @@
-// BOTÃO DE SAIR
+
 const btnSair = document.querySelector('.btn-sair')
 if (btnSair) {
     btnSair.addEventListener('click', (evento) => {

@@ -1,9 +1,9 @@
-/* REGEX GLOBAIS */
+
 const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const regexSenha = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 const regexNome = /^[A-Za-zÀ-ÿ\s]+$/
 
-/* FUNÇÃO QUE MOSTRA MENSAGENS DE ERROS COM ESTILIZAÇÃO */
+
 function mostrarMensagem(elemento, texto) {
     elemento.textContent = texto
     elemento.style.textShadow = '0 1px 20px rgba(237, 58, 58, 0.9)'
@@ -19,7 +19,7 @@ function csrfHeaders(headers = {}) {
 }
 
 
-/* BOTÃO PARA VIZUALIZAR SENHAS */
+
 
 function configurarBotaoMostrarSenha(botaoSeletor, inputSeletor, imgSeletor) {
     const botao = document.querySelector(botaoSeletor)

@@ -12,13 +12,13 @@ SERVICOS = {
 BARBEIROS = {'joao': 'João', 'pedro': 'Pedro', 'carlos': 'Carlos'}
 
 config_dias = {
-    0: ("08:00", "22:00", 5),  # Segunda
-    1: ("08:00", "18:00", 30),  # Terça
-    2: ("08:00", "18:00", 30),  # Quarta
-    3: ("08:00", "18:00", 30),  # Quinta
-    4: ("08:00", "18:00", 30),  # Sexta
-    5: ("09:00", "12:00", 30),  # Sábado
-    6: None                     # Domingo (Fechado)
+    0: ("08:00", "18:00", 30),
+    1: ("08:00", "18:00", 30),
+    2: ("08:00", "18:00", 30),
+    3: ("08:00", "18:00", 30),
+    4: ("08:00", "18:00", 30),
+    5: ("09:00", "12:00", 30),
+    6: None
 }
 
 
@@ -59,31 +59,20 @@ def horarios_livres(barbeiro, data, duracao):
     if not regra:
         return []
 
-    fechamento = datetime.combine(
-        data.date() if isinstance(data, datetime) else data,
-        datetime.strptime(regra[1], '%H:%M').time()
-    )
-    todos = [
-        horario for horario in todos
-        if datetime.combine(
-            data.date() if isinstance(data, datetime) else data,
-            datetime.strptime(horario, '%H:%M').time()
-        ) + timedelta(minutes=duracao) <= fechamento
-    ]
     data_consulta = data.date() if isinstance(data, datetime) else data
     ocupados = buscar_horarios_ocupados(barbeiro, data_consulta)
 
-    livres = todos.copy()  # copia a lista para não modificar o original
+    livres = todos.copy()
 
     for agendamento in ocupados:
-        inicio_existente = agendamento['data_hora']   # datetime
-        # converte tempo_corte '01:00:00' para timedelta
+        inicio_existente = agendamento['data_hora']
+
         h, m, s = str(agendamento['tempo_corte']).split(':')
         duracao_existente = timedelta(hours=int(h), minutes=int(m))
         fim_existente = inicio_existente + duracao_existente
 
         for horario in todos:
-            # Converte '09:00' para datetime para comparar
+
             novo_horario = datetime.strptime(horario, '%H:%M').replace(
                 year=data.year, month=data.month, day=data.day)
             fim_novo = novo_horario + timedelta(minutes=int(duracao))

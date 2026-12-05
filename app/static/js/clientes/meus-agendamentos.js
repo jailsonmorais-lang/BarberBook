@@ -12,41 +12,59 @@ botaoVoltar.addEventListener('click', (evento) => {
     window.location = '/dashboard'
 })
 }
-// 1. Seleciona todos os botões
-const botoes = document.querySelectorAll('.btn-cancelar')
-// 2. Percorre cada um
-if (botoes) {
-    botoes.forEach(btn => {
-        btn.addEventListener('click', () => {
-            // 3. Pega o data-id
-            const id = btn.getAttribute('data-id')
-            const card = btn.closest('.card-agendamento')
-            const cancelamento = card.querySelector('.cancelamento')
-            if(!confirm('Deseja cancelar esse agendamento?'))return
-            btn.disabled = true
 
-            // 4. Envia para o Flask via fetch
-            fetch('/cancelar-agendamento', {
+const botoesCancelar = document.querySelectorAll('.btn-cancelar')
+
+botoesCancelar.forEach(botaoCancelar => {
+    const card = botaoCancelar.closest('.card-agendamento')
+    const dialog = card.querySelector('.modal-cancelar-agendamento')
+    const botaoConfirmar = dialog.querySelector('.btn-confirmar-cancelamento')
+    const botaoFechar = dialog.querySelector('.btn-recusar-cancelamento')
+    const mensagem = card.querySelector('.cancelamento')
+
+    botaoCancelar.addEventListener('click', () => {
+        dialog.showModal()
+    })
+
+    botaoFechar.addEventListener('click', () => {
+        dialog.close()
+    })
+
+    botaoConfirmar.addEventListener('click', async () => {
+        const id = botaoCancelar.dataset.id
+
+        botaoCancelar.disabled = true
+        botaoConfirmar.disabled = true
+
+        try {
+            const resposta = await fetch('/cancelar-agendamento', {
                 method: 'POST',
                 headers: csrfHeaders({ 'Content-Type': 'application/json' }),
-                body: JSON.stringify({ id: id })
+                body: JSON.stringify({ id })
             })
-                .then(resposta => resposta.json().then(dado => ({ resposta, dado })))
-                .then(({ resposta, dado }) => {
-                    if (!resposta.ok || dado.erro) {
-                        mostrarMensagem(cancelamento, dado.erro)
-                    } else {
-                        mostrarMensagem(cancelamento, dado.mensagem)
-                        setTimeout(() => {
-                            window.location.reload()
-                        }, 2000)
-                    }
-                })
-                .catch(erro => {
-                    console.error('Erro:', erro)
-                    mostrarMensagem(cancelamento, 'Ocorreu um erro ao cancelar o agendamento.')
-                    btn.disabled = false
-                })
-        })
+
+            const dado = await resposta.json()
+
+            if (!resposta.ok || dado.erro) {
+                dialog.close()
+                mostrarMensagem(mensagem, dado.erro || 'Não foi possível cancelar o agendamento.')
+                botaoCancelar.disabled = false
+                return
+            }
+
+            dialog.close()
+            mostrarMensagem(mensagem, dado.mensagem)
+
+            setTimeout(() => {
+                window.location.reload()
+            }, 2000)
+        } catch (erro) {
+            console.error('Erro ao cancelar o agendamento:', erro)
+            dialog.close()
+            mostrarMensagem(mensagem, 'Ocorreu um erro ao cancelar o agendamento.')
+            botaoCancelar.disabled = false
+        } finally {
+            botaoConfirmar.disabled = false
+        }
     })
-}
+})

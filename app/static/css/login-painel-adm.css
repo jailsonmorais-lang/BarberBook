@@ -1,4 +1,4 @@
-/* BARBERBOOK — Login administrativo | Preto, grafite e dourado */
+
 :root {
   --gold: #d6ad62; --gold-light: #f0cf8a; --bg: #101113;
   --surface: #1d2025; --text: #f4f1e9; --muted: #a6a8ad;
@@ -14,7 +14,7 @@ body:has(.div-section) {
     var(--bg);
 }
 
-/* Centraliza a tela sem interferir nas outras páginas do painel */
+
 body:has(.div-section) #content,
 body:has(.div-section) main,
 body:has(.div-section) .conteudo {
@@ -162,17 +162,11 @@ body:has(.div-section) section {
   transition: transform var(--transition), background var(--transition),
               box-shadow var(--transition), filter var(--transition);
 }
-.botao-login button::before {
-  position: absolute; top: 0; left: -110%; width: 70%; height: 100%;
-  background: linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
-  content: ""; transform: skewX(-20deg); transition: left .55s ease;
-}
 .botao-login button:hover {
   background: linear-gradient(135deg,#f7d99d,#e0b86e);
   box-shadow: 0 10px 27px rgba(214,173,98,.27);
   filter: brightness(1.04); transform: translateY(-2px);
 }
-.botao-login button:hover::before { left: 130%; }
 .botao-login button:active { transform: translateY(0); }
 .botao-login button:focus-visible { outline: 2px solid var(--gold-light); outline-offset: 4px; }
 

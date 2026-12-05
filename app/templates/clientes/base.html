@@ -1,4 +1,4 @@
-{% set mostrar_navegacao = request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos'] %}
+{% set mostrar_navegacao = request.endpoint in ['cliente.pagina_dashboard', 'cliente.meus_agendamentos', 'cliente.pagina_agendamentos'] %}
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token }}">
     <title>{% block title %}Barbershop{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon/tesoura.png') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}?v=202611291725">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}?v=202612041954">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     {% block head %}{% endblock %}
 </head>

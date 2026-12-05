@@ -1,4 +1,4 @@
-// ATUALIZAR DADOS CLIENTE
+
 const modalEditarCliente = document.querySelector('#modal-editar-cliente')
 const botoesEditarCliente = document.querySelectorAll('.btn-editar-cliente')
 const botaoFecharModalEditar = document.querySelector('#btn-fechar-modal')

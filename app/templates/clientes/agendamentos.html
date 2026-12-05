@@ -29,10 +29,10 @@
 
         <label for="cliente-nome"> Nome </label>
         <input type="text" name="cliente-nome" id="cliente-nome" value="{{ session.get('usuario_nome') }}" placeholder="Seu nome">
-        
+
 
         <label for="cliente-telefone">Telefone</label>
-        <input type="tel" name="cliente-telefone" id="cliente-telefone" value="{{ session.get('whatsapp') }}" placeholder="61999999999">
+        <input type="tel" name="cliente-telefone" id="cliente-telefone" value="{{ session.get('whatsapp') }}" placeholder="61999999999" inputmode="numeric" required>
 
     </section>
 
@@ -60,12 +60,10 @@
         <h2>Data e Hora</h2>
 
         <label for="agendamento-data">Data</label>
-        <input type="date" name="agendamento-data" id="agendamento-data">
+        <input type="date" name="agendamento-data" id="agendamento-data" value="{{ hoje }}">
 
         <label>Horários Disponíveis</label>
-        <div id="grade-horarios">
-
-        </div>
+        <div id="grade-horarios"></div>
     </section>
 
     <section class="secao-observacoes">
@@ -75,9 +73,7 @@
         <textarea name="agendamento-observacoes" id="agendamento-observacoes"
             placeholder="Ex: Tenho cabelo muito liso..." rows="4"></textarea>
     </section>
-    <div id="erro-agendamento">
-
-    </div>
+    <div id="erro-agendamento"></div>
 
     <div class="secao-botao">
         <button id="btn-confirmar-agendamento" type="submit">

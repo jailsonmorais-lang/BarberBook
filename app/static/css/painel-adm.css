@@ -1,7 +1,7 @@
-/* =========================================================
-   BARBEARIA MORAIS — Painel Administrativo
-   Tema: carvão, preto e dourado | Responsivo
-   ========================================================= */
+
+
+
+
 
 :root {
     --bg: #101113;
@@ -65,7 +65,7 @@ a {
     padding: 1rem 2rem;
 }
 
-/* Cabeçalho e navegação */
+
 .topo {
     position: sticky;
     top: 0;
@@ -162,7 +162,7 @@ a {
     font-size: .88rem;
 }
 
-/* Conteúdo e seções */
+
 .conteudo {
     width: min(1500px, 100%);
     margin: 0 auto;
@@ -234,7 +234,7 @@ a {
     content: "";
 }
 
-/* Cards do resumo */
+
 .cards-resumo {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -326,7 +326,7 @@ a {
     border-top: 3px solid #9a87d5;
 }
 
-/* Botões */
+
 .btn {
     display: inline-flex;
     align-items: center;
@@ -340,10 +340,53 @@ a {
     font-size: .88rem;
     font-weight: 650;
     text-align: center;
-    transition: transform var(--transition), background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition);
+    position: relative;
+    overflow: hidden;
+    transition: transform var(--transition), background var(--transition), color var(--transition), border-color var(--transition), box-shadow var(--transition), filter var(--transition);
 }
 
-.btn:hover {
+.horario-balcao,
+.btn-mostrar-senha,
+.botao-olho {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn::before,
+.horario-balcao::before,
+.btn-mostrar-senha::before,
+.botao-olho::before,
+#modal-cancelar-agendamento button::before,
+.botao-login button::before {
+    position: absolute;
+    top: 0;
+    left: -110%;
+    width: 70%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .3), transparent);
+    content: "";
+    pointer-events: none;
+    transform: skewX(-20deg);
+    transition: left .55s ease;
+}
+
+.btn:not(:disabled):hover::before,
+.horario-balcao:not(:disabled):hover::before,
+.btn-mostrar-senha:not(:disabled):hover::before,
+.botao-olho:not(:disabled):hover::before,
+#modal-cancelar-agendamento button:not(:disabled):hover::before,
+.botao-login button:not(:disabled):hover::before {
+    left: 130%;
+}
+
+.btn:not(:disabled):hover {
+    filter: brightness(1.04);
+    transform: translateY(-2px);
+}
+
+.horario-balcao:not(:disabled):hover {
+    filter: brightness(1.04);
+    box-shadow: 0 8px 22px rgba(214, 173, 98, .25);
     transform: translateY(-2px);
 }
 
@@ -435,7 +478,7 @@ a {
     color: #fff;
 }
 
-/* Formulários e campos */
+
 .form-filtro-data,
 .form-busca {
     display: flex;
@@ -541,6 +584,7 @@ textarea.input {
     border: 1px solid var(--border);
     border-radius: 8px;
     cursor: pointer;
+    transition: transform var(--transition), background var(--transition), border-color var(--transition), box-shadow var(--transition), filter var(--transition);
 }
 
 .horario-balcao:hover,
@@ -550,7 +594,7 @@ textarea.input {
     border-color: var(--gold-light);
 }
 
-/* Tabelas */
+
 .tabela-container {
     width: 100%;
     overflow-x: auto;
@@ -615,7 +659,7 @@ textarea.input {
     margin-left: 4px;
 }
 
-/* Etiquetas de status */
+
 .status {
     display: inline-flex;
     align-items: center;
@@ -672,7 +716,7 @@ textarea.input {
     border-color: rgba(54, 179, 126, .2);
 }
 
-/* Estados vazios */
+
 .mensagem-vazia {
     margin: 16px 0 0;
     padding: 20px;
@@ -683,7 +727,7 @@ textarea.input {
     text-align: center;
 }
 
-/* Animação discreta ao carregar */
+
 @keyframes aparecer {
     from {
         opacity: 0;
@@ -696,7 +740,7 @@ textarea.input {
     }
 }
 
-/* Responsividade */
+
 @media (max-width: 1050px) {
     .topo {
         flex-wrap: wrap;
@@ -787,7 +831,7 @@ textarea.input {
         min-width: 0;
     }
 
-    .form-filtro-data > .btn {
+    .form-filtro-data>.btn {
         width: 100%;
         grid-column: 1 / -1;
     }
@@ -842,7 +886,7 @@ textarea.input {
     }
 }
 
-/* ===== MODAL DE CANCELAMENTO DE AGENDAMENTO ===== */
+
 
 #modal-cancelar-agendamento {
     width: 380px;
@@ -857,22 +901,24 @@ textarea.input {
     margin: auto;
 }
 
-/* Fundo atrás do modal */
+
 #modal-cancelar-agendamento::backdrop {
     background: rgba(0, 0, 0, 0.75);
     backdrop-filter: blur(3px);
 }
 
-/* Título */
+
 #modal-cancelar-agendamento h3 {
     color: #c9a227;
     font-size: 1.3rem;
     margin-bottom: 25px;
 }
 
-/* ===== BOTÕES ===== */
+
 
 #modal-cancelar-agendamento button {
+    position: relative;
+    overflow: hidden;
     padding: 10px 20px;
     border-radius: 6px;
     font-size: 0.95rem;
@@ -882,7 +928,7 @@ textarea.input {
     margin: 5px;
 }
 
-/* Botão SIM - confirmar cancelamento */
+
 .btn-confirmar-cancelamento {
     background-color: #8b1e1e;
     color: #fff;
@@ -895,7 +941,7 @@ textarea.input {
     transform: translateY(-2px);
 }
 
-/* Botão NÃO - fechar modal */
+
 .btn-recusar-cancelamento {
     background-color: transparent;
     color: #c9a227;
@@ -909,7 +955,7 @@ textarea.input {
     transform: translateY(-2px);
 }
 
-/* Botão desativado durante requisição */
+
 .btn-confirmar-cancelamento:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -917,7 +963,7 @@ textarea.input {
     box-shadow: none;
 }
 
-/* Responsividade */
+
 @media (max-width: 480px) {
     #modal-cancelar-agendamento {
         width: 90%;
@@ -934,7 +980,7 @@ textarea.input {
     }
 }
 
-/* BARBERBOOK — Modal editar cliente | complemento ao painel.css */
+
 .modal-editar-cliente {
     width: min(460px, calc(100% - 32px));
     max-width: 460px;

@@ -1,4 +1,4 @@
-// ABRIR FORMULÁRIO DE NOVO AGENDAMENTO
+
 const btnNovoAgendamento = document.querySelector('button#btn-novo-agendamento');
 const formBalcao = document.querySelector('form#form-balcao')
 const retornoBalcao = document.querySelector('#retorno-balcao')

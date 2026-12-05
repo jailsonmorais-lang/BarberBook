@@ -238,7 +238,7 @@ def painel_dashboard():
                            total_novos_clientes=total_novos_clientes
                            )
 
-# ROTA PARA ATUALIZAR DADOS DOS CLIENTES
+
 
 
 @adm_routes.route('/adm-editar-cliente', methods=['POST'])
@@ -464,7 +464,7 @@ def adm_agendar_balcao():
         logger.exception('Erro ao criar agendamento de balcão')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
-# ROTA PARA FINANCEIRO
+
 
 
 @adm_routes.route('/painel-financeiro')

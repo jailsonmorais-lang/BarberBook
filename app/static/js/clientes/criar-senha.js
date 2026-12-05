@@ -1,4 +1,4 @@
-/* ====== REDEFINIR SENHA ====== */
+
 const formCriarSenha = document.querySelector('#form-criar-senha')
 let novaSenha = document.querySelector('input#nova-senha')
 let confirmarNovaSenha = document.querySelector('input#confirmar-nova-senha')
