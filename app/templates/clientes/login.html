@@ -44,7 +44,7 @@
                     <p>Não tem conta? <a href="{{ url_for('cliente.pagina_cadastro') }}">Cadastre-se</a></p>
                     <a href="{{ url_for('cliente.pagina_recuperar_senha') }}">Esqueci a senha</a>
                 </div>
-                <div id="erro-login" class="erro feedback-login" role="status" aria-live="polite">
+                <div id="erro-login" class="erro feedback-login {% if erro_login %}mensagem-erro{% endif %}" role="status" aria-live="polite">
                     {{ erro_login|default('',true) }}
                 </div>
                 <div id="login-google">
@@ -65,5 +65,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/clientes/login.js') }}?v=202611291725" defer></script>
+<script src="{{ url_for('static', filename='js/clientes/login.js') }}?v=202612081815" defer></script>
 {% endblock %}

@@ -49,7 +49,8 @@ if (btnEnviarCodigo) {
                     } else {
                         mostrarMensagem(
                             respostaRecuperaSenha,
-                            dados.mensagem || 'Se o email estiver cadastrado, enviaremos um código.'
+                            dados.mensagem || 'Se o email estiver cadastrado, enviaremos um código.',
+                            'sucesso'
                         )
                     }
                 })
@@ -80,7 +81,7 @@ if (formRecuperacao) {
                     if (!resposta.ok || dados.erro) {
                         mostrarMensagem(respostaRecuperaSenha, dados.erro)
                     } else {
-                        mostrarMensagem(respostaRecuperaSenha, dados.mensagem)
+                        mostrarMensagem(respostaRecuperaSenha, dados.mensagem, 'sucesso')
                         setTimeout(() => {
                             window.location = '/criar-senha'
                         }, 2000)

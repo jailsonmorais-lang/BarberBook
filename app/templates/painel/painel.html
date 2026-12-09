@@ -23,7 +23,7 @@
 
         <div class="topo-usuario">
         </div>
-        <span class="usuario-nome">Olá, Barbeiro</span>
+        <span class="usuario-nome">Olá, {{ nome_usuario }}</span>
         <button type="button" class="btn btn-sair">Sair</button>
 </div>
 </header>
@@ -32,7 +32,7 @@
 
 
     <section id="visao-geral" class="secao secao-cockpit">
-        <h1 class="titulo-principal">Bem-vindo, Barbeiro!</h1>
+        <h1 class="titulo-principal">Bem-vindo, {{ nome_usuario }}!</h1>
         <p class="data-hoje">Hoje é <span class="data">{{ data_hoje }}</span></p>
 
         <div class="cards-resumo">
@@ -214,7 +214,7 @@
 
             <div class="campo">
                 <label for="data-agendamento">Data</label>
-                <input type="date" id="data-agendamento" name="data" class="input" required>
+                <input type="date" id="data-agendamento" name="data" class="input" required value="{{ data_filtro }}">
             </div>
 
             <div class="campo campo-largo">
@@ -246,9 +246,19 @@
             <h2 class="titulo-secao">Clientes</h2>
 
 
-            <form action="" method="GET" class="form-busca">
-                <input type="search" name="busca_cliente" class="input" placeholder="Buscar por nome ou telefone">
-                <button type="submit" class="btn btn-secundario">Buscar</button>
+            <form action="{{ url_for('adm.painel_dashboard') }}" method="GET" class="form-busca">
+                <input
+                type="search"
+                name="busca_cliente"
+                value="{{ clientes_busca }}"
+                class="input"
+                id="busca-cliente"
+                placeholder="Buscar por nome ou telefone">
+                <input type="hidden" name="data" value="{{ data_filtro.isoformat() }}">
+                {% if request.args.get('barbeiro') %}
+                <input type="hidden" name="barbeiro" value="{{ request.args.get('barbeiro') }}">
+                {% endif %}
+                <button type="submit" id="botao-buscar-cliente" class="btn btn-secundario">Buscar</button>
             </form>
         </div>
 
@@ -299,6 +309,31 @@
                     {% endif %}
                 </tbody>
             </table>
+            {% if total_clientes > 0 %}
+            <nav class="paginacao-clientes" aria-label="Paginação dos clientes">
+                {% if pagina_atual > 1 %}
+                <a class="btn btn-secundario" href="{{ url_for(
+                    'adm.painel_dashboard',
+                    pagina=pagina_atual - 1,
+                    busca_cliente=clientes_busca,
+                    data=data_filtro.isoformat(),
+                    barbeiro=request.args.get('barbeiro')
+                ) }}">Anterior</a>
+                {% endif %}
+
+                <span>Página {{ pagina_atual }} de {{ total_paginas }} — {{ total_clientes }} clientes</span>
+
+                {% if pagina_atual < total_paginas %}
+                <a class="btn btn-secundario" href="{{ url_for(
+                    'adm.painel_dashboard',
+                    pagina=pagina_atual + 1,
+                    busca_cliente=clientes_busca,
+                    data=data_filtro.isoformat(),
+                    barbeiro=request.args.get('barbeiro')
+                ) }}">Próxima</a>
+                {% endif %}
+            </nav>
+            {% endif %}
             <dialog id="modal-editar-cliente" class="modal-editar-cliente">
                 <form id="form-editar-cliente">
                     <h3>Editar cliente</h3>
@@ -366,9 +401,9 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/painel/botao-sair.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/painel/atualizar-clientes.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/painel/cancelar-agendamento.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/painel/agendamento-balcao.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/botao-sair.js') }}?v=202612081815" defer></script>
+<script src="{{ url_for('static', filename='js/painel/atualizar-clientes.js') }}?v=202612081815" defer></script>
+<script src="{{ url_for('static', filename='js/painel/cancelar-agendamento.js') }}?v=202612081815" defer></script>
+<script src="{{ url_for('static', filename='js/painel/agendamento-balcao.js') }}?v=202612081815" defer></script>
 <script src="{{ url_for('static', filename='js/painel/filtrar-agendamentos.js') }}" defer></script>
 {% endblock %}

@@ -2741,11 +2741,20 @@ div#agendar-agora #erro-agendamento:not(:empty) {
     text-align: center;
     grid-column: 1 / -1;
     padding: 12px 14px;
+    border-radius: 11px;
+    font-size: 0.9rem;
+}
+
+div#agendar-agora #erro-agendamento.mensagem-erro:not(:empty) {
     color: #f0a5a5;
     background: rgba(228, 107, 107, 0.1);
     border: 1px solid rgba(228, 107, 107, 0.25);
-    border-radius: 11px;
-    font-size: 0.9rem;
+}
+
+div#agendar-agora #erro-agendamento.mensagem-sucesso:not(:empty) {
+    color: #a7e4c2;
+    background: rgba(54, 179, 126, .12);
+    border: 1px solid rgba(54, 179, 126, .32);
 }
 
 div#agendar-agora .secao-botao {

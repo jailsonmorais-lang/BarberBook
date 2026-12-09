@@ -53,7 +53,7 @@ botoesCancelar.forEach(botaoCancelar => {
             }
 
             dialog.close()
-            mostrarMensagem(mensagem, dado.mensagem)
+            mostrarMensagem(mensagem, dado.mensagem, 'sucesso')
 
             setTimeout(() => {
                 window.location.reload()

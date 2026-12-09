@@ -8,8 +8,9 @@
     <title>Painel - Barbearia</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon/tesoura.png')}}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login-painel-adm.css') }}?v=202612041857">
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/painel-adm.css') }}?v=202612041857">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/painel-adm.css') }}?v=202612082045">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/financeiro.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}?v=20261208">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 
@@ -22,10 +23,10 @@
         </div>
     </main>
 
-    <script src="{{ url_for('static', filename='js/components/utils.js') }}?v=202611291720" defer></script>
+    <script src="{{ url_for('static', filename='js/components/utils.js') }}?v=202612081815" defer></script>
 
     {% block scripts %}
-    <script src="{{ url_for('static', filename='js/painel/login-painel.js') }}?v=202611291720" defer></script>
+    <script src="{{ url_for('static', filename='js/painel/login-painel.js') }}?v=202612081815" defer></script>
     {% endblock %}
 </body>
 

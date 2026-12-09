@@ -17,7 +17,7 @@ if (btnSair) {
             .catch(erro => {
                 console.error('Erro ao sair:', erro)
                 btnSair.disabled = false
-                window.alert('Não foi possível sair. Tente novamente.')
+                mostrarNotificacao('Não foi possível sair. Tente novamente.')
             })
     });
 }

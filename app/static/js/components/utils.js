@@ -3,11 +3,43 @@ const regexEmail = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
 const regexSenha = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 const regexNome = /^[A-Za-zÀ-ÿ\s]+$/
 
+function mostrarMensagem(elemento, texto, tipo = 'erro') {
+    if (!elemento) return
 
-function mostrarMensagem(elemento, texto) {
-    elemento.textContent = texto
-    elemento.style.textShadow = '0 1px 20px rgba(237, 58, 58, 0.9)'
-    elemento.style.color = 'white'
+    elemento.textContent = texto || ''
+    elemento.classList.toggle('mensagem-erro', Boolean(texto) && tipo === 'erro')
+    elemento.classList.toggle('mensagem-sucesso', Boolean(texto) && tipo === 'sucesso')
+    elemento.classList.toggle('mensagem-info', Boolean(texto) && tipo === 'info')
+}
+
+function limparMensagem(elemento) {
+    if (!elemento) return
+
+    elemento.textContent = ''
+    elemento.classList.remove('mensagem-erro', 'mensagem-sucesso', 'mensagem-info')
+}
+
+let timeoutNotificacao
+
+function mostrarNotificacao(texto, tipo = 'erro') {
+    let notificacao = document.querySelector('#notificacao-global')
+
+    if (!notificacao) {
+        notificacao = document.createElement('div')
+        notificacao.id = 'notificacao-global'
+        notificacao.className = 'notificacao-global'
+        notificacao.setAttribute('aria-live', 'polite')
+        document.body.appendChild(notificacao)
+    }
+
+    notificacao.setAttribute('role', tipo === 'erro' ? 'alert' : 'status')
+    mostrarMensagem(notificacao, texto, tipo)
+    notificacao.classList.add('visivel')
+
+    window.clearTimeout(timeoutNotificacao)
+    timeoutNotificacao = window.setTimeout(() => {
+        notificacao.classList.remove('visivel')
+    }, 5000)
 }
 
 function csrfHeaders(headers = {}) {

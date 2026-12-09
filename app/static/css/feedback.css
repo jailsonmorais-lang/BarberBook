@@ -1,0 +1,48 @@
+.mensagem-erro:not(:empty) {
+    color: #f0a5a5;
+    background: rgba(228, 107, 107, .1);
+    border: 1px solid rgba(228, 107, 107, .3);
+    border-radius: 8px;
+}
+
+.mensagem-sucesso:not(:empty) {
+    color: #a7e4c2;
+    background: rgba(54, 179, 126, .12);
+    border: 1px solid rgba(54, 179, 126, .32);
+    border-radius: 8px;
+}
+
+.mensagem-info:not(:empty) {
+    color: #c8d3df;
+    background: rgba(110, 168, 223, .1);
+    border: 1px solid rgba(110, 168, 223, .28);
+    border-radius: 8px;
+}
+
+.notificacao-global {
+    position: fixed;
+    z-index: 10000;
+    right: 24px;
+    bottom: 24px;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 12px 16px;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .28);
+    transition: opacity .2s ease, transform .2s ease;
+}
+
+.notificacao-global.visivel {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+    .notificacao-global {
+        right: 16px;
+        bottom: 16px;
+    }
+}

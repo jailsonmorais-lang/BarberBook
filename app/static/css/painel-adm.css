@@ -603,6 +603,20 @@ textarea.input {
     scrollbar-color: #555 var(--surface);
 }
 
+.paginacao-clientes {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.paginacao-clientes span {
+    color: var(--muted, #a6a8ad);
+    font-size: .88rem;
+}
+
 .tabela {
     width: 100%;
     min-width: 760px;
@@ -1063,12 +1077,21 @@ textarea.input {
 #retorno-editar-cliente:not(:empty) {
     display: block;
     padding: 11px 13px;
-    color: #f0a5a5;
-    background: rgba(228, 107, 107, .1);
-    border: 1px solid rgba(228, 107, 107, .25);
     border-radius: 8px;
     font-size: .84rem;
     line-height: 1.45;
+}
+
+#retorno-editar-cliente.mensagem-erro:not(:empty) {
+    color: #f0a5a5;
+    background: rgba(228, 107, 107, .1);
+    border: 1px solid rgba(228, 107, 107, .3);
+}
+
+#retorno-editar-cliente.mensagem-sucesso:not(:empty) {
+    color: #a7e4c2;
+    background: rgba(54, 179, 126, .12);
+    border: 1px solid rgba(54, 179, 126, .32);
 }
 
 #form-editar-cliente button {

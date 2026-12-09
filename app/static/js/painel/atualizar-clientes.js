@@ -43,16 +43,16 @@ if (formEditarCliente) {
             .then(resposta => resposta.json().then(dado => ({ resposta, dado })))
             .then(({ resposta, dado }) => {
                 if (!resposta.ok || dado.erro) {
-                    retornoEditarCliente.textContent = dado.erro
+                    mostrarMensagem(retornoEditarCliente, dado.erro || 'Não foi possível atualizar o cliente.')
                     botaoSalvarCliente.disabled = false
                 } else {
-                    window.alert(dado.mensagem)
-                    window.location.reload()
+                    mostrarMensagem(retornoEditarCliente, dado.mensagem, 'sucesso')
+                    window.setTimeout(() => window.location.reload(), 1200)
                 }
             })
             .catch(erro => {
                 console.error('Erro:', erro)
-                retornoEditarCliente.textContent = 'Não foi possível atualizar o cliente.'
+                mostrarMensagem(retornoEditarCliente, 'Não foi possível atualizar o cliente.')
                 botaoSalvarCliente.disabled = false
             })
     })

@@ -31,7 +31,7 @@ if (formCriarSenha) {
                     if (!resposta.ok || dados.erro) {
                         mostrarMensagem(respostaCriarNovaSenha, dados.erro)
                     } else {
-                        mostrarMensagem(respostaCriarNovaSenha, dados.mensagem)
+                        mostrarMensagem(respostaCriarNovaSenha, dados.mensagem, 'sucesso')
                         setTimeout(() => {
                             window.location = '/'
                         }, 2000)

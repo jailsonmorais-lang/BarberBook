@@ -136,9 +136,9 @@ if (formCadastro) {
                 .then(resposta => resposta.json().then(dados => ({ resposta, dados })))
                 .then(({ resposta, dados }) => {
                     if (!resposta.ok || dados.erro) {
-                        respostaCadastro.textContent = dados.erro || 'Não foi possível cadastrar.'
+                        mostrarMensagem(respostaCadastro, dados.erro || 'Não foi possível cadastrar.')
                     } else {
-                        respostaCadastro.textContent = dados.mensagem
+                        mostrarMensagem(respostaCadastro, dados.mensagem, 'sucesso')
                         setTimeout(() => {
                             window.location = '/'
                         }, 2000)
@@ -146,7 +146,7 @@ if (formCadastro) {
                 })
                 .catch(erro => {
                     console.error('Erro:', erro)
-                    respostaCadastro.textContent = 'Ocorreu um erro ao cadastrar. Tente novamente mais tarde.'
+                    mostrarMensagem(respostaCadastro, 'Ocorreu um erro ao cadastrar. Tente novamente mais tarde.')
                 })
         }
     })

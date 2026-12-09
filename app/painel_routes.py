@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, app, render_template, request, jsonify, session, redirect, url_for
 from app.models import db
 from app.agenda_service import BARBEIROS, SERVICOS, config_dias, gerar_grade_horarios
+from mysql.connector.errors import IntegrityError
 from datetime import datetime, timedelta
 import pytz
 import bcrypt
@@ -93,6 +94,7 @@ def painel_dashboard():
 
     data_recebida = request.args.get('data')
     barbeiro_id = request.args.get('barbeiro')
+    termo_busca = request.args.get('busca_cliente', '').strip()
 
     try:
         data_filtro = (datetime.strptime(
@@ -103,6 +105,14 @@ def painel_dashboard():
     if barbeiro_id and barbeiro_id not in BARBEIROS:
         abort(400)
     barbeiro_nome = BARBEIROS.get(barbeiro_id) if barbeiro_id else None
+
+    nome_usuario = '''
+    SELECT nome
+    FROM usuarios
+    WHERE id = %s
+    '''
+    resultado_nome = db.obter_dados(nome_usuario, (session['usuario_id'],))
+    nome_usuario = resultado_nome[0]['nome'] if resultado_nome else None
 
     agendamentos = '''
     SELECT id, nome_cliente, whatsapp, corte_nome, observacao, tempo_corte,
@@ -187,6 +197,36 @@ def painel_dashboard():
     '''
     buscar_proximos_clientes = db.obter_dados(proximo_cliente, (hoje, agora))
 
+    filtro_clientes = ''
+    valores_busca = []
+    if termo_busca:
+        telefone_busca = re.sub(r'\D', '', termo_busca) or termo_busca
+        filtro_clientes = '''
+        AND (
+            usuarios.nome LIKE %s
+            OR usuarios.whatsapp LIKE %s
+        )
+        '''
+        valores_busca.extend((
+            f'%{termo_busca}%',
+            f'%{telefone_busca}%'
+        ))
+
+    consulta_total_clientes = '''
+    SELECT COUNT(*) AS total
+    FROM usuarios
+    WHERE usuarios.tipo = 'cliente'
+    ''' + filtro_clientes
+    total_clientes = db.obter_dados(
+        consulta_total_clientes, valores_busca
+    )[0]['total']
+
+    por_pagina = 20
+    pagina_solicitada = max(request.args.get('pagina', 1, type=int), 1)
+    total_paginas = max(1, (total_clientes + por_pagina - 1) // por_pagina)
+    pagina_atual = min(pagina_solicitada, total_paginas)
+    offset = (pagina_atual - 1) * por_pagina
+
     lista_clientes = '''
     SELECT
         usuarios.id,
@@ -206,13 +246,17 @@ def painel_dashboard():
             )
         )
     WHERE usuarios.tipo = 'cliente'
+    ''' + filtro_clientes + '''
     GROUP BY
         usuarios.id,
         usuarios.nome,
         usuarios.email,
         usuarios.whatsapp
+    ORDER BY usuarios.nome, usuarios.id
+    LIMIT %s OFFSET %s
     '''
-    buscar_dados_clientes = db.obter_dados(lista_clientes, (agora,))
+    valores_clientes = [agora, *valores_busca, por_pagina, offset]
+    buscar_dados_clientes = db.obter_dados(lista_clientes, valores_clientes)
 
     novos_clientes_mes = '''
     SELECT COUNT(*) AS total_novos_clientes
@@ -225,6 +269,8 @@ def painel_dashboard():
     total_novos_clientes = buscar_novos_clientes_mes[0]['total_novos_clientes']
 
     return render_template('painel/painel.html',
+                           nome_usuario=nome_usuario,
+                           barbearias=BARBEIROS,
                            agendamentos=resultado,
                            data_filtro=data_filtro,
                            barbeiro_filtro=barbeiro_nome,
@@ -234,8 +280,12 @@ def painel_dashboard():
                            faturamento_previsto=total_previsto,
                            proximo_cliente=buscar_proximos_clientes,
                            usuarios=buscar_dados_clientes,
+                           clientes_busca=termo_busca,
+                           pagina_atual=pagina_atual,
+                           total_paginas=total_paginas,
+                           total_clientes=total_clientes,
                            data_hoje=data_atual,
-                           total_novos_clientes=total_novos_clientes
+                           total_novos_clientes=total_novos_clientes,
                            )
 
 
@@ -285,15 +335,33 @@ def editar_cliente():
         if usuario['tipo'] != 'cliente':
             return jsonify({'erro': 'Este usuário não é um cliente.'}), 400
 
+        whatsapp_existente = db.obter_dados(
+            '''
+            SELECT id
+            FROM usuarios
+            WHERE whatsapp = %s AND id <> %s
+            LIMIT 1
+            ''',
+            (whatsapp, cliente_id)
+        )
+        if whatsapp_existente:
+            return jsonify({'erro': 'Este WhatsApp já está cadastrado.'}), 409
+
         atualizar_cliente = '''
         UPDATE usuarios
         SET nome = %s, whatsapp = %s
         WHERE id = %s AND tipo = 'cliente'
         '''
-        resultado_sql = db.executar_query(
-            atualizar_cliente,
-            (nome, whatsapp, cliente_id)
-        )
+        try:
+            resultado_sql = db.executar_query(
+                atualizar_cliente,
+                (nome, whatsapp, cliente_id)
+            )
+        except IntegrityError as erro:
+            if erro.errno == 1062:
+                return jsonify({'erro': 'Este WhatsApp já está cadastrado.'}), 409
+            raise
+
         if not resultado_sql:
             cliente_ainda_existe = db.obter_dados(
                 verificar_cliente, (cliente_id,)
@@ -361,7 +429,6 @@ def cancelar_agendamento():
     except Exception as erro:
         logger.exception('Erro ao cancelar agendamento pelo painel')
         return jsonify({'erro': 'Erro interno do servidor'}), 500
-
 
 @adm_routes.route('/adm-agendar-balcao', methods=['POST'])
 def adm_agendar_balcao():

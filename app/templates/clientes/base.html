@@ -9,6 +9,7 @@
     <title>{% block title %}Barbershop{% endblock %}</title>
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon/tesoura.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}?v=202612041954">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}?v=20261208">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     {% block head %}{% endblock %}
 </head>
@@ -31,7 +32,7 @@
         </div>
     </main>
 
-    <script src="{{ url_for('static', filename='js/components/utils.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/components/utils.js') }}?v=202612081815" defer></script>
 
     {% if mostrar_navegacao %}
     <script src="{{ url_for('static', filename='js/components/navbar.js') }}?v=202611271115" defer></script>

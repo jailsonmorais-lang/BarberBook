@@ -18,12 +18,15 @@ function buscarHorariosBalcao() {
     gradeHorariosBalcao.innerHTML = ''
 
     if (!barbeiro || !servico.value || !data) {
-        mensagemHorariosBalcao.textContent =
-            'Selecione barbeiro, serviço e data para consultar os horários.'
+        mostrarMensagem(
+            mensagemHorariosBalcao,
+            'Selecione barbeiro, serviço e data para consultar os horários.',
+            'info'
+        )
         return
     }
 
-    mensagemHorariosBalcao.textContent = 'Consultando horários disponíveis...'
+    mostrarMensagem(mensagemHorariosBalcao, 'Consultando horários disponíveis...', 'info')
     const parametros = new URLSearchParams({ barbeiro, data, duracao })
 
     fetch(`/consulta-horarios?${parametros}`)
@@ -33,12 +36,14 @@ function buscarHorariosBalcao() {
                 return
             }
             if (!resposta.ok || dado.erro) {
-                mensagemHorariosBalcao.textContent =
+                mostrarMensagem(
+                    mensagemHorariosBalcao,
                     dado.erro || 'Não foi possível consultar os horários.'
+                )
                 return
             }
 
-            mensagemHorariosBalcao.textContent = 'Escolha um horário disponível:'
+            mostrarMensagem(mensagemHorariosBalcao, 'Escolha um horário disponível:', 'info')
             dado.horarios.forEach(horario => {
                 const botaoHorario = document.createElement('button')
                 botaoHorario.type = 'button'
@@ -50,7 +55,7 @@ function buscarHorariosBalcao() {
                     })
                     botaoHorario.classList.add('horario-balcao-selecionado')
                     horarioSelecionadoBalcao = horario
-                    retornoBalcao.textContent = ''
+                    limparMensagem(retornoBalcao)
                 })
                 gradeHorariosBalcao.appendChild(botaoHorario)
             })
@@ -60,8 +65,10 @@ function buscarHorariosBalcao() {
                 return
             }
             console.error('Erro ao consultar horários do balcão:', erro)
-            mensagemHorariosBalcao.textContent =
+            mostrarMensagem(
+                mensagemHorariosBalcao,
                 'Não foi possível consultar os horários. Tente novamente.'
+            )
         })
 }
 
@@ -73,8 +80,11 @@ if (formBalcao) {
         requisicaoHorariosBalcao += 1
         horarioSelecionadoBalcao = null
         gradeHorariosBalcao.innerHTML = ''
-        mensagemHorariosBalcao.textContent =
-            'Selecione barbeiro, serviço e data para consultar os horários.'
+        mostrarMensagem(
+            mensagemHorariosBalcao,
+            'Selecione barbeiro, serviço e data para consultar os horários.',
+            'info'
+        )
     })
 }
 
@@ -94,7 +104,7 @@ if (formBalcao) {
     formBalcao.addEventListener('submit', (evento) => {
         evento.preventDefault()
         if (!horarioSelecionadoBalcao) {
-            retornoBalcao.textContent = 'Escolha um horário disponível.'
+            mostrarMensagem(retornoBalcao, 'Escolha um horário disponível.')
             return
         }
         const botaoAgendar = formBalcao.querySelector('button[type="submit"]')
@@ -118,16 +128,16 @@ if (formBalcao) {
             .then(resposta => resposta.json().then(dado => ({ resposta, dado })))
             .then(({ resposta, dado }) => {
                 if (!resposta.ok || dado.erro) {
-                    retornoBalcao.textContent = dado.erro || 'Não foi possível agendar.'
+                    mostrarMensagem(retornoBalcao, dado.erro || 'Não foi possível agendar.')
                     botaoAgendar.disabled = false
                 } else {
-                    window.alert(dado.mensagem)
-                    window.location.reload()
+                    mostrarMensagem(retornoBalcao, dado.mensagem, 'sucesso')
+                    window.setTimeout(() => window.location.reload(), 1200)
                 }
             })
             .catch(erro => {
                 console.error('Erro no agendamento de balcão:', erro)
-                retornoBalcao.textContent = 'Erro de conexão. Tente novamente.'
+                mostrarMensagem(retornoBalcao, 'Erro de conexão. Tente novamente.')
                 botaoAgendar.disabled = false
             })
     })

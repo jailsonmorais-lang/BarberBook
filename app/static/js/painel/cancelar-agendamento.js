@@ -28,16 +28,16 @@ botaoConfirmarCancelamento.addEventListener('click', () => {
         .then(resposta => resposta.json().then(dado => ({ resposta, dado })))
         .then(({ resposta, dado }) => {
             if (!resposta.ok || dado.erro) {
-                window.alert(dado.erro)
+                mostrarNotificacao(dado.erro || 'Não foi possível cancelar o agendamento.')
                 botaoConfirmarCancelamento.disabled = false
             } else {
-                window.alert(dado.mensagem)
-                window.location.reload()
+                mostrarNotificacao(dado.mensagem, 'sucesso')
+                window.setTimeout(() => window.location.reload(), 1200)
             }
         })
         .catch(erro => {
             console.error('Erro:', erro)
-            window.alert('Não foi possível cancelar. Tente novamente.')
+            mostrarNotificacao('Não foi possível cancelar. Tente novamente.')
             botaoConfirmarCancelamento.disabled = false
         })
 })

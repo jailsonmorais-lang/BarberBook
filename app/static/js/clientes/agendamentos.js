@@ -112,7 +112,7 @@ if (document.getElementById('corte-nome')) {
                     console.log('Resposta do Backend:', dado)
                     grade.innerHTML = ''
                 } else {
-                    respostaAgendamento.innerHTML = ''
+                    limparMensagem(respostaAgendamento)
                     grade.innerHTML = ''
                     dado.horarios.forEach(horario => {
                         const btn = document.createElement('button')
@@ -189,7 +189,10 @@ if (document.getElementById('corte-nome')) {
 
 
         if (nomeCliente.length == 0 || telefoneCliente.length == 0 || dataAgendamento.length == 0 || !horarioSelecionado || nomeBarbeiro.length == 0) {
-            alert('😊 Ei! Parece que você deixou alguns campos em branco.\nPreencha tudo direitinho e tente novamente!')
+            mostrarMensagem(
+                respostaAgendamento,
+                'Ei! Parece que você deixou alguns campos em branco. Preencha tudo direitinho e tente novamente.'
+            )
             return
         } else {
             const dados = {
@@ -218,7 +221,7 @@ if (document.getElementById('corte-nome')) {
                         mostrarMensagem(respostaAgendamento, dado.erro)
                         console.log('Resposta do Backend:', dado);
                     } else {
-                        mostrarMensagem(respostaAgendamento, dado.mensagem)
+                        mostrarMensagem(respostaAgendamento, dado.mensagem, 'sucesso')
                         console.log('Resposta do Backend:', dado.id);
                         setTimeout(() => {
                             window.location = `/confirmacao?id=${dado.id}`
@@ -227,7 +230,7 @@ if (document.getElementById('corte-nome')) {
                 })
                 .catch(error => {
                     console.error('Erro:', error);
-                    alert('Erro ao salvar agendamento!');
+                    mostrarMensagem(respostaAgendamento, 'Erro ao salvar agendamento!')
                 });
         }
     })
