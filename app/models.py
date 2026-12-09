@@ -25,7 +25,12 @@ class Database:
         cursor = self.connection.cursor(dictionary=True)
         try:
             cursor.execute(query, valores)
-            return cursor.fetchall()
+            dados = cursor.fetchall()
+            self.connection.commit()
+            return dados
+        except Exception:
+            self.connection.rollback()
+            raise
         finally:
             cursor.close()
 
