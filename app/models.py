@@ -1,5 +1,5 @@
 import mysql.connector
-from app.config import DB_HOST, DB_USER, DB_PASSWORD, DB_DATABASE, DB_PORT
+from app.config import MYSQLHOST, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE, DB_PORT
 
 
 class Database:
@@ -8,10 +8,10 @@ class Database:
 
     def conectar(self):
         self.connection = mysql.connector.connect(
-            host=DB_HOST,
-            user=DB_USER,
-            password=DB_PASSWORD,
-            database=DB_DATABASE,
+            host=MYSQLHOST,
+            user=MYSQLUSER,
+            password=MYSQLPASSWORD,
+            database=MYSQLDATABASE,
             port=DB_PORT
         )
         print('Conexão com o banco estabelecida com sucesso!')
