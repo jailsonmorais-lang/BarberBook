@@ -1,5 +1,6 @@
 import mysql.connector
-from app.config import MYSQLHOST, MYSQLUSER, MYSQLPASSWORD, MYSQLDATABASE, DB_PORT
+
+from app.config import DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_DATABASE
 
 
 class Database:
@@ -8,39 +9,40 @@ class Database:
 
     def conectar(self):
         self.connection = mysql.connector.connect(
-            host=MYSQLHOST,
-            user=MYSQLUSER,
-            password=MYSQLPASSWORD,
-            database=MYSQLDATABASE,
-            port=DB_PORT
+            host=DB_HOST,
+            port=DB_PORT,
+            user=DB_USER,
+            password=DB_PASSWORD,
+            database=DB_DATABASE
         )
         print('Conexão com o banco estabelecida com sucesso!')
         return self.connection
-        
+
     def obter_dados(self, query, valores=None):
         if not self.connection or not self.connection.is_connected():
             self.conectar()
-        escreva = self.connection.cursor(dictionary=True)
+
+        cursor = self.connection.cursor(dictionary=True)
         try:
-            escreva.execute(query, valores)
-            return escreva.fetchall()
+            cursor.execute(query, valores)
+            return cursor.fetchall()
         finally:
-            escreva.close()
-    
+            cursor.close()
+
     def executar_query(self, query, valores=None):
         if not self.connection or not self.connection.is_connected():
             self.conectar()
-        escreva = self.connection.cursor()
+
+        cursor = self.connection.cursor()
         try:
-            escreva.execute(query, valores)
+            cursor.execute(query, valores)
             self.connection.commit()
-            return escreva.lastrowid or escreva.rowcount
+            return cursor.lastrowid or cursor.rowcount
         except Exception:
             self.connection.rollback()
             raise
         finally:
-            escreva.close()
+            cursor.close()
+
 
 db = Database()
-    
-
