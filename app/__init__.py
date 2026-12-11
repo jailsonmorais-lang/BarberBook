@@ -23,7 +23,7 @@ def create_app():
     app = Flask(__name__,
                 instance_relative_config=True,
                 template_folder='templates',
-                static_folder='static',
+                static_folder='static'
                 )
     limiter.init_app(app)
 

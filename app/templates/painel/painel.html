@@ -134,9 +134,10 @@
                         <td class="col-horario">{{ ag.data_hora.strftime('%H:%M') }}</td>
                         <td class="col-cliente">{{ ag.nome_cliente }}</td>
                         <td class="col-telefone">
-                            <span> <a
-                                    href="https://wa.me/55{{ ag.whatsapp }}?text=Olá%20Barbearia%20Morais!%20Vim%20pelo%20seu%20aplicativo%20e%20gostaria%20de%20agendar%20um%20atendimento.%20Qual%20é%20a%20disponibilidade%20de%20horários%20para%20as%20próximas%20datas?%20Desde%20já,%20obrigado!"
-                                    target="_blank">{{ ag.whatsapp }}</a></span>
+                            <span> <a href="https://wa.me/55{{ cliente.whatsapp }}?text={{ msg | urlencode }}"
+                                    target="_blank">
+                                    {{ ag.whatsapp }}
+                                </a></span>
                         </td>
                         <td class="col-servico">{{ ag.corte_nome }}</td>
                         <td class="col-observacao">{{ ag.observacao | default('Nenhuma observação', true) }}</td>
