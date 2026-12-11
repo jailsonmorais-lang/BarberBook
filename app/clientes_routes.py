@@ -16,6 +16,7 @@ import os
 import re
 import logging
 from app import limiter
+from app.push_service import enviar_notificacao_novo_agendamento
 
 
 cliente_routes = Blueprint('cliente', __name__)
@@ -506,6 +507,12 @@ def pagina_agendamentos():
                 )
                 agendar = db.executar_query(sql_agendar, valores)
                 if agendar:
+                    try:
+                        enviar_notificacao_novo_agendamento()
+                    except Exception:
+                        logger.exception(
+                            'Agendamento salvo, mas houve erro ao iniciar a notificação push.'
+                        )
                     return jsonify({'mensagem': 'Agendamento realizado com sucesso!', 'id': agendar}), 200
 
                 else:

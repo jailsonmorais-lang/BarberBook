@@ -22,11 +22,11 @@
         </nav>
 
         <div class="topo-usuario">
+            <span class="usuario-nome">Olá, {{ nome_usuario }}</span>
+            <button type="button" class="btn btn-sair">Sair</button>
         </div>
-        <span class="usuario-nome">Olá, {{ nome_usuario }}</span>
-        <button type="button" class="btn btn-sair">Sair</button>
-</div>
 </header>
+</div>
 
 <div class="conteudo">
 
@@ -34,6 +34,14 @@
     <section id="visao-geral" class="secao secao-cockpit">
         <h1 class="titulo-principal">Bem-vindo, {{ nome_usuario }}!</h1>
         <p class="data-hoje">Hoje é <span class="data">{{ data_hoje }}</span></p>
+        <div class="card">
+            <h2 class="card-titulo">Notificações neste aparelho</h2>
+            <p>Receba um aviso quando um novo agendamento for criado.</p>
+            <button type="button" class="btn btn-secundario" id="botao-notificacoes-push">
+                Ativar notificações
+            </button>
+            <p id="status-notificacoes-push" role="status" aria-live="polite"></p>
+        </div>
 
         <div class="cards-resumo">
             <div class="card card-agendamentos">
@@ -247,13 +255,8 @@
 
 
             <form action="{{ url_for('adm.painel_dashboard') }}" method="GET" class="form-busca">
-                <input
-                type="search"
-                name="busca_cliente"
-                value="{{ clientes_busca }}"
-                class="input"
-                id="busca-cliente"
-                placeholder="Buscar por nome ou telefone">
+                <input type="search" name="busca_cliente" value="{{ clientes_busca }}" class="input" id="busca-cliente"
+                    placeholder="Buscar por nome ou telefone">
                 <input type="hidden" name="data" value="{{ data_filtro.isoformat() }}">
                 {% if request.args.get('barbeiro') %}
                 <input type="hidden" name="barbeiro" value="{{ request.args.get('barbeiro') }}">
@@ -323,15 +326,14 @@
 
                 <span>Página {{ pagina_atual }} de {{ total_paginas }} — {{ total_clientes }} clientes</span>
 
-                {% if pagina_atual < total_paginas %}
-                <a class="btn btn-secundario" href="{{ url_for(
+                {% if pagina_atual < total_paginas %} <a class="btn btn-secundario" href="{{ url_for(
                     'adm.painel_dashboard',
                     pagina=pagina_atual + 1,
                     busca_cliente=clientes_busca,
                     data=data_filtro.isoformat(),
                     barbeiro=request.args.get('barbeiro')
                 ) }}">Próxima</a>
-                {% endif %}
+                    {% endif %}
             </nav>
             {% endif %}
             <dialog id="modal-editar-cliente" class="modal-editar-cliente">
@@ -406,4 +408,5 @@
 <script src="{{ url_for('static', filename='js/painel/cancelar-agendamento.js') }}?v=202612081815" defer></script>
 <script src="{{ url_for('static', filename='js/painel/agendamento-balcao.js') }}?v=202612081815" defer></script>
 <script src="{{ url_for('static', filename='js/painel/filtrar-agendamentos.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/painel/notificacoes-push.js') }}?v=20261210-android-permission" defer></script>
 {% endblock %}

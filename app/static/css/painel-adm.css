@@ -764,12 +764,13 @@ textarea.input {
     .menu {
         order: 3;
         width: 100%;
-        overflow-x: auto;
+        min-width: 0;
     }
 
     .menu-lista {
         justify-content: flex-start;
-        width: max-content;
+        width: 100%;
+        flex-wrap: wrap;
     }
 
     .topo-usuario {
@@ -792,13 +793,12 @@ textarea.input {
     }
 
     .menu-lista {
-        gap: 2px;
+        gap: 6px 2px;
     }
 
     .menu-link {
         padding: 9px 10px;
         font-size: .8rem;
-        white-space: nowrap;
     }
 
     .usuario-nome {
