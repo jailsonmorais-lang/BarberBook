@@ -7,6 +7,13 @@ import pytz
 import bcrypt
 import logging
 import re
+from urllib.parse import urlsplit
+from app.push_service import (
+    PushConfigurationError,
+    enviar_notificacao_novo_agendamento,
+    hash_endpoint,
+    obter_configuracao_vapid
+)
 
 adm_routes = Blueprint('adm', __name__)
 logger = logging.getLogger(__name__)
@@ -24,6 +31,86 @@ def usuario_eh_dono():
 def json_dict():
     dados = request.get_json(silent=True)
     return dados if isinstance(dados, dict) else {}
+
+
+@adm_routes.route('/push/public-key')
+def push_public_key():
+    if not session.get('usuario_id'):
+        return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
+    if not usuario_eh_dono():
+        return jsonify({'erro': 'Acesso negado.'}), 403
+
+    try:
+        chave_publica, _, _ = obter_configuracao_vapid()
+    except PushConfigurationError as erro:
+        return jsonify({
+            'erro': str(erro)
+        }), 503
+    return jsonify({'publicKey': chave_publica})
+
+
+@adm_routes.route('/push/subscribe', methods=['POST'])
+def push_subscribe():
+    if not session.get('usuario_id'):
+        return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
+    if not usuario_eh_dono():
+        return jsonify({'erro': 'Acesso negado.'}), 403
+
+    dados = json_dict()
+    endpoint = dados.get('endpoint')
+    chaves = dados.get('keys')
+
+    if not isinstance(endpoint, str) or not isinstance(chaves, dict):
+        return jsonify({'erro': 'Dados de inscrição inválidos.'}), 400
+
+    p256dh = chaves.get('p256dh')
+    auth = chaves.get('auth')
+
+    if (len(endpoint) > 2048
+            or not isinstance(p256dh, str) or not p256dh or len(p256dh) > 255
+            or not isinstance(auth, str) or not auth or len(auth) > 255):
+        return jsonify({'erro': 'Dados de inscrição inválidos.'}), 400
+
+    try:
+        url_endpoint = urlsplit(endpoint)
+    except ValueError:
+        return jsonify({'erro': 'Endereço de inscrição inválido.'}), 400
+
+    if url_endpoint.scheme != 'https' or not url_endpoint.hostname:
+        return jsonify({'erro': 'Endereço de inscrição inválido.'}), 400
+
+    db.executar_query(
+        '''
+        INSERT INTO barber_push_subscriptions
+            (endpoint_hash, endpoint, p256dh, auth)
+        VALUES (%s, %s, %s, %s)
+        ON DUPLICATE KEY UPDATE
+            endpoint = VALUES(endpoint),
+            p256dh = VALUES(p256dh),
+            auth = VALUES(auth)
+        ''',
+        (hash_endpoint(endpoint), endpoint, p256dh, auth)
+    )
+    return jsonify({'ok': True}), 201
+
+
+@adm_routes.route('/push/unsubscribe', methods=['POST'])
+def push_unsubscribe():
+    if not session.get('usuario_id'):
+        return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
+    if not usuario_eh_dono():
+        return jsonify({'erro': 'Acesso negado.'}), 403
+
+    endpoint = json_dict().get('endpoint')
+    if not isinstance(endpoint, str) or len(endpoint) > 2048:
+        return jsonify({'erro': 'Endereço de inscrição inválido.'}), 400
+
+    db.executar_query(
+        'DELETE FROM barber_push_subscriptions WHERE endpoint_hash = %s',
+        (hash_endpoint(endpoint),)
+    )
+
+    return jsonify({'ok': True}), 200
 
 
 @adm_routes.route('/login-adm')
@@ -289,8 +376,6 @@ def painel_dashboard():
                            )
 
 
-
-
 @adm_routes.route('/adm-editar-cliente', methods=['POST'])
 def editar_cliente():
     try:
@@ -430,6 +515,7 @@ def cancelar_agendamento():
         logger.exception('Erro ao cancelar agendamento pelo painel')
         return jsonify({'erro': 'Erro interno do servidor'}), 500
 
+
 @adm_routes.route('/adm-agendar-balcao', methods=['POST'])
 def adm_agendar_balcao():
     if not session.get('usuario_id'):
@@ -520,6 +606,12 @@ def adm_agendar_balcao():
         )
         if not agendamento_id:
             return jsonify({'erro': 'Não foi possível criar o agendamento.'}), 500
+        try:
+            enviar_notificacao_novo_agendamento()
+        except Exception:
+            logger.exception(
+                'Agendamento de balcão salvo, mas houve erro ao iniciar a notificação push.'
+            )
         return jsonify({
             'mensagem': 'Agendamento de balcão criado com sucesso.',
             'id': agendamento_id
@@ -530,8 +622,6 @@ def adm_agendar_balcao():
     except Exception:
         logger.exception('Erro ao criar agendamento de balcão')
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
-
-
 
 
 @adm_routes.route('/painel-financeiro')

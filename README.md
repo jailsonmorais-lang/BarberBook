@@ -151,6 +151,29 @@ Use uma hospedagem que suporte Python, Gunicorn e acesso ao MySQL. No ambiente d
 
 As instruções específicas dependem do provedor de hospedagem escolhido.
 
+### Notificações push no Railway
+
+O projeto já inclui `pywebpush` em `requirements.txt`. Antes de publicar o recurso:
+
+1. Em **Railway → serviço da aplicação → Variables**, adicione:
+   - `VAPID_PUBLIC_KEY`: copie o valor atual dessa variável do `.env` local.
+   - `VAPID_PRIVATE_KEY`: cole o conteúdo completo do arquivo `private_key.pem`, incluindo as linhas `BEGIN` e `END`. Não use `private_key.pem` como valor: esse arquivo local é ignorado pelo Git e não estará disponível no Railway.
+   - `VAPID_CLAIMS_EMAIL`: use o mesmo email configurado no `.env` local.
+2. Mantenha as chaves pública e privada correspondentes e estáveis. Não publique nem compartilhe a chave privada.
+3. Confirme que o banco MySQL usado pelo Railway tem a tabela abaixo. Se ela já existir nesse banco, não precisa criá-la novamente:
+
+```sql
+CREATE TABLE IF NOT EXISTS barber_push_subscriptions (
+    endpoint_hash CHAR(64) NOT NULL PRIMARY KEY,
+    endpoint TEXT NOT NULL,
+    p256dh VARCHAR(255) NOT NULL,
+    auth VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+```
+
+Depois do deploy, abra o painel pelo domínio Railway e ative as notificações em cada aparelho. Inscrições feitas no endereço do Dev Tunnel não são transferidas para o domínio Railway; cada navegador precisa autorizar o novo endereço uma vez.
+
 ## Testes
 
 Não há uma suíte de testes automatizados configurada no repositório. Antes de publicar, teste manualmente login, recuperação de senha, login Google, agendamentos do cliente e do balcão, conflitos de horários e operações do painel usando o banco do ambiente.

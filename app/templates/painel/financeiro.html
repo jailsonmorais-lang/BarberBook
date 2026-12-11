@@ -19,18 +19,22 @@
                 <p class="financeiro-descricao">Faturamento e indicadores de agendamentos concluídos e cancelados.</p>
             </div>
             <form method="get" class="financeiro-filtros" aria-label="Filtrar faturamento por mês e ano">
-                <label for="filtro-mes">Mês</label>
-                <select id="filtro-mes" name="mes" class="input">
-                    {% for nome in meses %}
-                    <option value="{{ loop.index }}" {% if mes == loop.index %}selected{% endif %}>{{ nome }}</option>
-                    {% endfor %}
-                </select>
-                <label for="filtro-ano">Ano</label>
-                <select id="filtro-ano" name="ano" class="input">
-                    {% for opcao_ano in anos %}
-                    <option value="{{ opcao_ano }}" {% if ano == opcao_ano %}selected{% endif %}>{{ opcao_ano }}</option>
-                    {% endfor %}
-                </select>
+                <div class="financeiro-filtro-campo">
+                    <label for="filtro-mes">Mês</label>
+                    <select id="filtro-mes" name="mes" class="input">
+                        {% for nome in meses %}
+                        <option value="{{ loop.index }}" {% if mes == loop.index %}selected{% endif %}>{{ nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="financeiro-filtro-campo">
+                    <label for="filtro-ano">Ano</label>
+                    <select id="filtro-ano" name="ano" class="input">
+                        {% for opcao_ano in anos %}
+                        <option value="{{ opcao_ano }}" {% if ano == opcao_ano %}selected{% endif %}>{{ opcao_ano }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-destaque">Aplicar</button>
             </form>
         </div>
@@ -74,9 +78,11 @@
                     </div>
                 </div>
                 <div class="grafico-container">
-                    <svg id="grafico-faturamento" class="grafico-faturamento"
-                        role="img" aria-label="Gráfico mensal do faturamento concluído">
-                    </svg>
+                    <div class="grafico-svg-wrapper">
+                        <svg id="grafico-faturamento" class="grafico-faturamento"
+                            role="img" aria-label="Gráfico mensal do faturamento concluído">
+                        </svg>
+                    </div>
                     <div id="grafico-tooltip" class="grafico-tooltip" role="status" hidden></div>
                 </div>
             </section>

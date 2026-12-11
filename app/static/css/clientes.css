@@ -656,21 +656,33 @@ button:disabled {
 }
 
 .regras-senha {
-    font-size: 0.65rem;
-    opacity: 0;
+    padding-left: 15px;
+    font-size: .78rem;
+    line-height: 1.45;
     max-height: 0;
+    margin: 0;
     overflow: hidden;
-    transition: opacity 0.3s ease-in-out;
+    opacity: 0;
     pointer-events: none;
     position: relative;
-    left: 40px;
+    transform: translateY(-5px);
+    transition:
+        max-height .28s ease,
+        margin .28s ease,
+        opacity .2s ease,
+        transform .2s ease,
+        visibility 0s linear .28s;
+    visibility: hidden;
 }
 
-.logar:focus-within + .regras-senha {
+.regras-senha--visivel {
+    max-height: 180px;
+    margin: 0 0 15px;
     opacity: 1;
-    max-height: 200px;
-    margin: 0 0 15px 0;
     pointer-events: auto;
+    transform: translateY(0);
+    transition-delay: 0s;
+    visibility: visible;
 }
 
 .regras-senha li::before {
@@ -681,14 +693,24 @@ button:disabled {
     width: 1em;
 }
 
-.regras-senha ul{
+.regras-senha ul {
     list-style: none;
     color: var(--texto-desativado);
+    margin: 0;
+    padding: 0;
 }
 
 .regras-senha h3 {
     font-size: 1em;
     color: var(--texto-secundario);
+    margin: 0 0 .35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .regras-senha {
+        transition: none;
+        transform: none;
+    }
 }
 
 input::-webkit-outer-spin-button,

@@ -1,4 +1,6 @@
 .financeiro {
+    width: 100%;
+    min-width: 0;
     padding-top: 12px;
 }
 
@@ -15,8 +17,26 @@
     margin-bottom: 22px;
 }
 
+.financeiro-cabecalho > div {
+    min-width: 0;
+}
+
 .financeiro-cabecalho .titulo-principal {
     margin: 0;
+}
+
+.titulo-secundario {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 1.5rem;
+    letter-spacing: .13em;
+    text-transform: uppercase;
+    display: flex;
+    justify-content: center;
+    text-align: center;
+    padding-bottom: 10px;
+    border-top: 3px solid #d4af37;
+    border-radius: 10px;
 }
 
 .financeiro-descricao,
@@ -28,17 +48,29 @@
 .financeiro-filtros {
     display: flex;
     align-items: center;
+    flex-shrink: 0;
     gap: 9px;
+}
+
+.financeiro-filtro-campo {
+    display: flex;
+    align-items: center;
+    gap: 7px;
 }
 
 .financeiro-filtros label {
     color: var(--muted);
     font-size: .85rem;
+    white-space: nowrap;
 }
 
 .financeiro-filtros .input {
     min-width: 115px;
     width: auto;
+}
+
+.financeiro-filtro-campo .input {
+    min-width: 0;
 }
 
 .financeiro-cards {
@@ -175,6 +207,7 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 16px;
+    min-width: 0;
 }
 
 .financeiro-grafico {
@@ -197,7 +230,14 @@
 
 .grafico-container {
     position: relative;
+    min-width: 0;
     min-height: 260px;
+}
+
+.grafico-svg-wrapper {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
 }
 
 .grafico-faturamento {
@@ -205,7 +245,7 @@
     width: 100%;
     height: auto;
     min-height: 260px;
-    overflow: visible;
+    overflow: hidden;
 }
 
 .grafico-grade {
@@ -413,11 +453,25 @@
     .financeiro-filtros {
         display: grid;
         width: 100%;
-        grid-template-columns: auto minmax(0, 1fr);
+        min-width: 0;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .financeiro-filtro-campo {
+        min-width: 0;
+        align-items: stretch;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .financeiro-filtro-campo .input {
+        width: 100%;
     }
 
     .financeiro-filtros .btn {
         grid-column: 1 / -1;
+        width: 100%;
     }
 
     .financeiro-card,
@@ -425,7 +479,10 @@
         padding: 17px;
     }
 
-    .grafico-container,
+    .grafico-container {
+        min-height: 220px;
+    }
+
     .grafico-faturamento {
         min-height: 220px;
     }

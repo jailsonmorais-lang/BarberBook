@@ -6,6 +6,7 @@
     <img src="{{ url_for('static', filename='assets/logo.inicial.webp') }}" alt="logo" loading="lazy">
 </div>
 <h1 class="titulo-principal">BarberBook</h1>
+<span class="titulo-secundario">Painel Administrativo</span>
 <section>
     <div class="div-section">
         <form id="form-login-adm" action="" method="post">
@@ -41,7 +42,7 @@
             <div id="retorno-adm" class="feedback-login" role="status" aria-live="polite"></div>
 
             <div class="botao-login">
-                <button id="btn-login-adm" type="submit">Login</button>
+                <button id="btn-login-adm" type="submit">ENTRAR NO PAINEL</button>
             </div>
 
         </form>
@@ -50,3 +51,7 @@
 
 {% endblock %}
 
+{% block scripts %}
+{{ super() }}
+<script src="{{ url_for('static', filename='js/components/password-rules.js') }}?v=202612102231" defer></script>
+{% endblock %}

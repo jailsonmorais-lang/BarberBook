@@ -118,14 +118,67 @@ body:has(.div-section) section {
 .btn-mostrar-senha .icone { width: 20px; height: 20px; margin: 0; opacity: .8; }
 
 .regras-senha {
-  margin: -3px 0 19px; padding: 14px 16px;
-  background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07);
-  border-left: 3px solid #9e7838; border-radius: 9px;
+    padding-left: 15px;
+    font-size: .78rem;
+    line-height: 1.45;
+    max-height: 0;
+    margin: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    position: relative;
+    transform: translateY(-5px);
+    transition:
+        max-height .28s ease,
+        margin .28s ease,
+        opacity .2s ease,
+        transform .2s ease,
+        visibility 0s linear .28s;
+    visibility: hidden;
 }
-.regras-senha ul { margin: 0; padding: 0 0 0 18px; color: var(--muted); font-size: .8rem; }
-.regras-senha h3 { margin: 0 0 8px -18px; color: var(--gold-light); font-size: .83rem; font-weight: 700; }
-.regras-senha li { margin: 4px 0; padding-left: 2px; }
-.regras-senha li::marker { color: var(--gold); }
+
+.regras-senha--visivel {
+    max-height: 180px;
+    margin: 0 0 15px;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+    transition-delay: 0s;
+    visibility: visible;
+}
+
+.regras-senha li::before {
+    content: '✔';
+    color: var(--gold);
+    font-weight: bold;
+    display: inline-block;
+    width: 1.3em;
+}
+
+.regras-senha ul {
+    list-style: none;
+    color: var(--muted);
+    margin: 0;
+    padding: 0;
+}
+
+.regras-senha h3 {
+    font-size: 1.3em;
+    color: var(--text);
+    margin: 0 0 .35em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .regras-senha {
+        transition: none;
+        transform: none;
+    }
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+}
 
 #retorno-adm.feedback-login {
   display: none;
