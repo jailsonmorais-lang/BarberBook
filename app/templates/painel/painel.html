@@ -134,7 +134,7 @@
                         <td class="col-horario">{{ ag.data_hora.strftime('%H:%M') }}</td>
                         <td class="col-cliente">{{ ag.nome_cliente }}</td>
                         <td class="col-telefone">
-                            <span> <a href="https://wa.me/55{{ cliente.whatsapp }}?text={{ msg | urlencode }}"
+                            <span> <a href="https://wa.me/55{{ ag.whatsapp }}?text={{ msg | urlencode }}"
                                     target="_blank">
                                     {{ ag.whatsapp }}
                                 </a></span>
