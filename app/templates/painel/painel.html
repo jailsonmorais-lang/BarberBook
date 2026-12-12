@@ -25,7 +25,7 @@
             <span class="usuario-nome">Olá, {{ nome_usuario }}</span>
             <button type="button" class="btn btn-sair">Sair</button>
         </div>
-</header>
+    </header>
 </div>
 
 <div class="conteudo">
@@ -134,10 +134,13 @@
                         <td class="col-horario">{{ ag.data_hora.strftime('%H:%M') }}</td>
                         <td class="col-cliente">{{ ag.nome_cliente }}</td>
                         <td class="col-telefone">
-                            <span> <a href="https://wa.me/55{{ ag.whatsapp }}?text={{ msg | urlencode }}"
+                            <span>
+                                {% set msg = "Olá " ~ ag.nome ~ ", tudo bem? Aqui é da Barbearia Morais. Estamos entrando em contato sobre o seu atendimento!" %}
+                                <a href="https://wa.me/55{{ ag.whatsapp }}?text={{ msg | urlencode }}"
                                     target="_blank">
                                     {{ ag.whatsapp }}
-                                </a></span>
+                                </a>
+                            </span>
                         </td>
                         <td class="col-servico">{{ ag.corte_nome }}</td>
                         <td class="col-observacao">{{ ag.observacao | default('Nenhuma observação', true) }}</td>
@@ -285,8 +288,7 @@
                         <td>{{ cliente.nome }}</td>
                         <td>
                             <span>
-                                {% set msg = "Olá " ~ cliente.nome ~ ", tudo bem? Aqui é da Barbearia Morais. Estamos
-                                entrando em contato sobre o seu atendimento!" %}
+                                {% set msg = "Olá " ~ cliente.nome ~ ", tudo bem? Aqui é da Barbearia Morais. Estamos entrando em contato sobre o seu atendimento!" %}
                                 <a href="https://wa.me/55{{ cliente.whatsapp }}?text={{ msg | urlencode }}"
                                     target="_blank">
                                     {{ cliente.whatsapp }}
@@ -409,5 +411,6 @@
 <script src="{{ url_for('static', filename='js/painel/cancelar-agendamento.js') }}?v=202612081815" defer></script>
 <script src="{{ url_for('static', filename='js/painel/agendamento-balcao.js') }}?v=202612081815" defer></script>
 <script src="{{ url_for('static', filename='js/painel/filtrar-agendamentos.js') }}" defer></script>
-<script src="{{ url_for('static', filename='js/painel/notificacoes-push.js') }}?v=20261210-android-permission" defer></script>
+<script src="{{ url_for('static', filename='js/painel/notificacoes-push.js') }}?v=20261210-android-permission"
+    defer></script>
 {% endblock %}
