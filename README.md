@@ -123,6 +123,8 @@ EMAIL_REMETENTE=Barbearia <nao-responda@seu-dominio-verificado.com>
 RESEND_API_KEY=sua_chave_resend
 ```
 
+Se o SMTP no Railway retornar `Network is unreachable`, configure essas três variáveis no serviço Railway e faça um novo deploy. O Resend envia pela API HTTPS e evita a conexão SMTP bloqueada ou indisponível. O domínio usado em `EMAIL_REMETENTE` precisa estar verificado no Resend.
+
 Configure apenas as credenciais do provedor escolhido. Nunca inclua valores reais de senha, chaves ou segredos no Git.
 
 ### Login com Google
@@ -132,6 +134,8 @@ Configure `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no Google Cloud. Em produ�
 ## Banco de dados
 
 O aplicativo conecta ao MySQL durante a inicialização. Ele não cria tabelas nem executa migrações automaticamente. Antes de iniciar, o banco precisa estar disponível, com o esquema esperado pelo código e com uma conta autorizada para acessar o painel.
+
+Para permitir cadastro pelo Google sem número de WhatsApp, a coluna `usuarios.whatsapp` deve aceitar `NULL` e manter a restrição `UNIQUE` para números informados. O login grava `NULL` quando o Google não fornece esse dado; no MySQL, vários valores `NULL` são permitidos em um índice único.
 
 ## Deploy
 

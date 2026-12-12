@@ -98,14 +98,14 @@ def google_login():
                 nome,
                 email,
                 'GOOGLE_AUTH',
-                ''
+                None
             )
 
             resultado = db.executar_query(sql_guardar_dados, valores)
             session.clear()
             session['usuario_id'] = resultado
             session['usuario_nome'] = nome
-            session['whatsapp'] = ''
+            session['whatsapp'] = None
             return redirect('/dashboard')
         else:
             session.clear()
