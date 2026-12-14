@@ -222,6 +222,9 @@ def pagina_inicial():
             logger.exception('Erro ao realizar login')
             return responder_erro_login('Erro interno do servidor.', 500)
     else:
+        if session.get('usuario_id'):
+            return redirect('/dashboard')
+        
         return render_template('clientes/login.html')
 
 
