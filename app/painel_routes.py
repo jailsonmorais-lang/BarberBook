@@ -19,6 +19,7 @@ adm_routes = Blueprint('adm', __name__)
 logger = logging.getLogger(__name__)
 
 
+# Confirma no banco se a sessão atual pertence a uma conta com perfil de dono.
 def usuario_eh_dono():
     usuario_id = session.get('usuario_id')
     if not usuario_id:
@@ -28,11 +29,13 @@ def usuario_eh_dono():
     return bool(resultado) and resultado[0]['tipo'] == 'dono'
 
 
+# Lê o JSON da requisição e devolve um dicionário vazio se o conteúdo não for válido.
 def json_dict():
     dados = request.get_json(silent=True)
     return dados if isinstance(dados, dict) else {}
 
 
+# Entrega a chave pública VAPID somente a um dono autenticado.
 @adm_routes.route('/push/public-key')
 def push_public_key():
     if not session.get('usuario_id'):
@@ -49,6 +52,7 @@ def push_public_key():
     return jsonify({'publicKey': chave_publica})
 
 
+# Registra ou atualiza no banco a inscrição push do aparelho autenticado do dono.
 @adm_routes.route('/push/subscribe', methods=['POST'])
 def push_subscribe():
     if not session.get('usuario_id'):
@@ -60,6 +64,7 @@ def push_subscribe():
     endpoint = dados.get('endpoint')
     chaves = dados.get('keys')
 
+    # Confere o formato e os limites dos dados antes de armazenar a inscrição.
     if not isinstance(endpoint, str) or not isinstance(chaves, dict):
         return jsonify({'erro': 'Dados de inscrição inválidos.'}), 400
 
@@ -79,6 +84,7 @@ def push_subscribe():
     if url_endpoint.scheme != 'https' or not url_endpoint.hostname:
         return jsonify({'erro': 'Endereço de inscrição inválido.'}), 400
 
+    # Usa o hash do endpoint como chave única para atualizar inscrições repetidas.
     db.executar_query(
         '''
         INSERT INTO barber_push_subscriptions
@@ -94,6 +100,7 @@ def push_subscribe():
     return jsonify({'ok': True}), 201
 
 
+# Remove do banco a inscrição push do aparelho que pediu para desativar notificações.
 @adm_routes.route('/push/unsubscribe', methods=['POST'])
 def push_unsubscribe():
     if not session.get('usuario_id'):
@@ -113,6 +120,7 @@ def push_unsubscribe():
     return jsonify({'ok': True}), 200
 
 
+# Exibe o formulário de entrada do painel e encerra qualquer sessão anterior.
 @adm_routes.route('/login-adm')
 def login_painel_pagina():
     session.clear()
@@ -120,12 +128,14 @@ def login_painel_pagina():
     return render_template('painel/login-painel.html')
 
 
+# Encerra a sessão do painel do proprietário.
 @adm_routes.route('/logout-adm', methods=['POST'])
 def logout():
     session.clear()
     return jsonify({'ok': True}), 200
 
 
+# Valida as credenciais e inicia uma sessão para uma conta com perfil de dono.
 @adm_routes.route('/login-painel', methods=['POST'])
 def login_painel():
     try:
@@ -157,6 +167,8 @@ def login_painel():
             return jsonify({'erro': 'Email ou senha invalido!'}), 401
 
         session.clear()
+        # Mantém a sessão do painel persistente pelo prazo configurado no aplicativo.
+        session.permanent = True
         session['usuario_id'] = usuario['id']
 
         return jsonify({'ok': True}), 200
@@ -166,8 +178,10 @@ def login_painel():
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
+# Monta o painel com agendamentos, indicadores, busca e clientes paginados.
 @adm_routes.route('/painel')
 def painel_dashboard():
+    # Exige sessão e perfil de dono antes de consultar informações administrativas.
     if not session.get('usuario_id'):
         return redirect(url_for('adm.login_painel_pagina'))
 
@@ -193,6 +207,7 @@ def painel_dashboard():
         abort(400)
     barbeiro_nome = BARBEIROS.get(barbeiro_id) if barbeiro_id else None
 
+    # Busca os dados do dono e os agendamentos correspondentes aos filtros escolhidos.
     nome_usuario = '''
     SELECT nome
     FROM usuarios
@@ -218,6 +233,7 @@ def painel_dashboard():
     agendamentos += ' ORDER BY data_hora'
     resultado = db.obter_dados(agendamentos, valores_agendamentos)
 
+    # Calcula o status exibido com base no horário atual sem alterar o status salvo.
     for agendamento in resultado:
         agendamento['status_banco'] = agendamento['status']
         if agendamento['status_banco'] not in ('cancelado', 'concluido'):
@@ -229,6 +245,7 @@ def painel_dashboard():
             else:
                 agendamento['status'] = 'aguardando'
 
+    # Calcula os totais e o faturamento previsto para a data selecionada.
     ag_hoje = '''
     SELECT COUNT(*) AS total
     FROM agendamentos
@@ -284,6 +301,7 @@ def painel_dashboard():
     '''
     buscar_proximos_clientes = db.obter_dados(proximo_cliente, (hoje, agora))
 
+    # Monta um filtro opcional por nome ou WhatsApp para localizar clientes.
     filtro_clientes = ''
     valores_busca = []
     if termo_busca:
@@ -308,6 +326,7 @@ def painel_dashboard():
         consulta_total_clientes, valores_busca
     )[0]['total']
 
+    # Limita a lista de clientes a páginas para evitar carregar todos de uma vez.
     por_pagina = 20
     pagina_solicitada = max(request.args.get('pagina', 1, type=int), 1)
     total_paginas = max(1, (total_clientes + por_pagina - 1) // por_pagina)
@@ -355,6 +374,7 @@ def painel_dashboard():
         novos_clientes_mes, (data_referencia,))
     total_novos_clientes = buscar_novos_clientes_mes[0]['total_novos_clientes']
 
+    # Envia ao template os dados, totais e filtros necessários para renderizar o painel.
     return render_template('painel/painel.html',
                            nome_usuario=nome_usuario,
                            barbearias=BARBEIROS,
@@ -376,6 +396,7 @@ def painel_dashboard():
                            )
 
 
+# Atualiza nome e WhatsApp de um cliente após validar o acesso e os dados recebidos.
 @adm_routes.route('/adm-editar-cliente', methods=['POST'])
 def editar_cliente():
     try:
@@ -385,6 +406,7 @@ def editar_cliente():
         if not usuario_eh_dono():
             return jsonify({'erro': 'Acesso negado'}), 403
 
+        # Valida identificador, nome e telefone antes de consultar ou editar o cliente.
         dados = json_dict()
 
         cliente_id = dados.get('id')
@@ -432,6 +454,7 @@ def editar_cliente():
         if whatsapp_existente:
             return jsonify({'erro': 'Este WhatsApp já está cadastrado.'}), 409
 
+        # Atualiza apenas registros que continuam identificados como clientes.
         atualizar_cliente = '''
         UPDATE usuarios
         SET nome = %s, whatsapp = %s
@@ -460,9 +483,11 @@ def editar_cliente():
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
+# Cancela pelo painel um agendamento que ainda esteja aguardando atendimento.
 @adm_routes.route('/adm-cancelar-agendamento', methods=['POST'])
 def cancelar_agendamento():
 
+    # Exige uma sessão válida e o perfil de dono para alterar agendamentos.
     if not session.get('usuario_id'):
         return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
 
@@ -494,6 +519,7 @@ def cancelar_agendamento():
         if not resultado:
             return jsonify({'erro': 'Agendamento não encontrado'}), 404
 
+        # Permite cancelamento somente se o agendamento ainda estiver aguardando.
         status = resultado[0]['status']
         if status != 'aguardando':
             return jsonify({'erro': 'Este agendamento não pode mais ser cancelado!'}), 400
@@ -516,8 +542,10 @@ def cancelar_agendamento():
         return jsonify({'erro': 'Erro interno do servidor'}), 500
 
 
+# Cria pelo painel um agendamento de balcão sem associá-lo a uma conta de cliente.
 @adm_routes.route('/adm-agendar-balcao', methods=['POST'])
 def adm_agendar_balcao():
+    # Protege a operação para que somente o proprietário possa agendar pelo balcão.
     if not session.get('usuario_id'):
         return jsonify({'erro': 'Sessão expirada. Faça login novamente.'}), 401
 
@@ -525,6 +553,7 @@ def adm_agendar_balcao():
         return jsonify({'erro': 'Acesso negado.'}), 403
 
     try:
+        # Valida os dados do cliente, o serviço, o barbeiro e a observação.
         dados = json_dict()
         nome_cliente = dados.get('nome_cliente')
         whatsapp_recebido = dados.get('whatsapp')
@@ -559,6 +588,7 @@ def adm_agendar_balcao():
         if data_hora <= agora:
             return jsonify({'erro': 'Escolha uma data e horário futuros.'}), 400
 
+        # Confirma que a data e o horário respeitam o expediente da barbearia.
         regra_dia = config_dias.get(data_hora.weekday())
         if not regra_dia or data_hora.strftime('%H:%M') not in gerar_grade_horarios(data_hora.date()):
             return jsonify({'erro': 'Horário fora do expediente.'}), 400
@@ -573,6 +603,7 @@ def adm_agendar_balcao():
         #     return jsonify({'erro': 'O serviço ultrapassa o horário de fechamento.'}), 400
 
         barbeiro = BARBEIROS[barbeiro_id]
+        # Rejeita intervalos que se sobreponham a outro agendamento ativo.
         conflito = '''
         SELECT id
         FROM agendamentos
@@ -588,6 +619,7 @@ def adm_agendar_balcao():
         if ocupados:
             return jsonify({'erro': 'Este horário já está ocupado.'}), 409
 
+        # Grava o agendamento sem usuário vinculado e envia a notificação ao painel.
         tempo_formatado = f'{minutos // 60:02d}:{minutos % 60:02d}:00'
         inserir_agendamento = '''
         INSERT INTO agendamentos (
@@ -624,8 +656,10 @@ def adm_agendar_balcao():
         return jsonify({'erro': 'Erro interno do servidor.'}), 500
 
 
+# Reúne os indicadores financeiros e de cancelamento do painel para o período escolhido.
 @adm_routes.route('/painel-financeiro')
 def painel_financeiro():
+    # Exige sessão e perfil de dono antes de consultar dados financeiros.
     if not session.get('usuario_id'):
         return redirect(url_for('adm.login_painel_pagina'))
 
@@ -645,6 +679,7 @@ def painel_financeiro():
     if ano < 2000 or ano > ano_atual or mes < 1 or mes > 12:
         abort(400)
 
+    # Consulta a evolução de receita e os totais de agendamentos do período.
     inicio_ano = datetime(ano, 1, 1)
     fim_ano = datetime(ano + 1, 1, 1)
     evolucao_mensal = db.obter_dados('''
@@ -741,9 +776,11 @@ def painel_financeiro():
         'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
     ]
 
+    # Formata valores numéricos como moeda brasileira para exibição no painel.
     def formatar_reais(valor):
         return 'R$ ' + f'{valor:,.2f}'.replace(',', 'X').replace('.', ',').replace('X', '.')
 
+    # Renderiza o relatório com os valores, listas e filtros selecionados.
     return render_template(
         'painel/financeiro.html',
         ano=ano,

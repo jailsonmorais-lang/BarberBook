@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta
 from app.models import db
 
+# Define a descrição, a duração em minutos e o preço de cada serviço oferecido.
 SERVICOS = {
     'Corte Clássico': ('Corte tradicional com máquina e tesoura', 45, 35),
     'Barba & Bigode': ('Alinhamento completo com navalha', 30, 25),
@@ -9,8 +10,10 @@ SERVICOS = {
     'Sobrancelha': ('Design e alinhamento preciso', 15, 15),
     'Platinado': ('Descoloração completa profissional', 90, 80),
 }
+# Relaciona os identificadores usados pelo sistema aos nomes exibidos dos barbeiros.
 BARBEIROS = {'joao': 'João', 'pedro': 'Pedro', 'carlos': 'Carlos'}
 
+# Configura os horários de abertura, fechamento e intervalo para cada dia da semana.
 config_dias = {
     0: ("08:00", "18:00", 30),
     1: ("08:00", "18:00", 30),
@@ -22,6 +25,7 @@ config_dias = {
 }
 
 
+# Gera os horários possíveis de um dia conforme o expediente e o intervalo configurados.
 def gerar_grade_horarios(data_alvo):
     dia_semana = data_alvo.weekday()
     regra = config_dias.get(dia_semana)
@@ -42,13 +46,14 @@ def gerar_grade_horarios(data_alvo):
     return grade
 
 
-
+# Busca os agendamentos ativos de um barbeiro na data informada.
 def buscar_horarios_ocupados(barbeiro, data):
     consultar = "SELECT data_hora, tempo_corte FROM agendamentos WHERE barbeiro = %s AND DATE(data_hora) = %s AND status <> 'cancelado'"
     resultado = db.obter_dados(consultar, (barbeiro, data,))
     return resultado
 
 
+# Remove da grade os horários que se sobrepõem a agendamentos já existentes.
 def horarios_livres(barbeiro, data, duracao):
     duracao = int(duracao)
     if duracao <= 0:
@@ -64,6 +69,7 @@ def horarios_livres(barbeiro, data, duracao):
 
     livres = todos.copy()
 
+    # Compara o intervalo de cada serviço existente com cada horário oferecido.
     for agendamento in ocupados:
         inicio_existente = agendamento['data_hora']
 

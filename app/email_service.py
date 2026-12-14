@@ -11,6 +11,7 @@ import resend
 logger = logging.getLogger(__name__)
 
 
+# Envia o código de recuperação usando SMTP e as credenciais configuradas no ambiente.
 def _enviar_por_smtp(destinatario, codigo, remetente):
     smtp_user = os.getenv('SMTP_USER', '').strip() or parseaddr(remetente)[1]
     smtp_password = (
@@ -28,6 +29,7 @@ def _enviar_por_smtp(destinatario, codigo, remetente):
     if not smtp_password:
         raise RuntimeError('Configure EMAIL_SENHA ou SMTP_PASSWORD.')
 
+    # Monta a mensagem de texto que será enviada ao endereço do cliente.
     mensagem = EmailMessage()
     mensagem['From'] = remetente
     mensagem['To'] = destinatario
@@ -50,6 +52,7 @@ def _enviar_por_smtp(destinatario, codigo, remetente):
     '''))
 
     contexto_ssl = ssl.create_default_context()
+    # Usa SSL direto na porta 465 e STARTTLS nas demais portas SMTP.
     if smtp_port == 465:
         with smtplib.SMTP_SSL(
                 smtp_host, smtp_port, context=contexto_ssl, timeout=20) as servidor:
@@ -64,6 +67,7 @@ def _enviar_por_smtp(destinatario, codigo, remetente):
             servidor.send_message(mensagem)
 
 
+# Envia o código de recuperação pela API HTTP do provedor Resend.
 def _enviar_por_resend(destinatario, codigo, remetente):
     api_key = os.getenv('RESEND_API_KEY', '').strip()
     if not api_key:
@@ -96,6 +100,7 @@ def _enviar_por_resend(destinatario, codigo, remetente):
         raise RuntimeError('O Resend não confirmou o envio do email.')
 
 
+# Escolhe o provedor configurado e registra falhas sem ocultar o erro nos logs.
 def enviar_email(destinatario, codigo):
     try:
         remetente = os.getenv('EMAIL_REMETENTE', '').strip()
@@ -103,6 +108,7 @@ def enviar_email(destinatario, codigo):
             raise RuntimeError('EMAIL_REMETENTE não está configurada.')
 
         provedor = os.getenv('EMAIL_PROVIDER', 'smtp').strip().lower()
+        # Direciona o envio ao serviço escolhido nas variáveis de ambiente.
         if provedor == 'smtp':
             _enviar_por_smtp(destinatario, codigo, remetente)
         elif provedor == 'resend':

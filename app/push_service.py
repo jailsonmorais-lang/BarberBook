@@ -13,6 +13,7 @@ from app.models import db
 logger = logging.getLogger(__name__)
 
 
+# Indica que as chaves ou os dados VAPID estão ausentes ou inválidos.
 class PushConfigurationError(ValueError):
     pass
 
@@ -20,6 +21,7 @@ class PushConfigurationError(ValueError):
 # Railway: set VAPID_PUBLIC_KEY and VAPID_CLAIMS_EMAIL as documented in README.
 # Set VAPID_PRIVATE_KEY to the PEM contents, not the local filename.
 # Keep the pair stable; never commit or share the private key.
+# Lê e valida as chaves VAPID antes de usá-las para assinar notificações push.
 def obter_configuracao_vapid():
     chave_publica = os.getenv('VAPID_PUBLIC_KEY', '').strip()
     chave_privada = os.getenv('VAPID_PRIVATE_KEY', '').strip()
@@ -31,6 +33,7 @@ def obter_configuracao_vapid():
         )
 
     try:
+        # Aceita a chave privada em PEM, em arquivo local ou no formato da biblioteca.
         if '-----BEGIN' in chave_privada:
             vapid = Vapid.from_pem(chave_privada.encode('utf-8'))
         else:
@@ -56,6 +59,7 @@ def obter_configuracao_vapid():
             'A chave privada VAPID está inválida ou não pode ser lida.'
         ) from erro
 
+    # Impede o envio quando a chave pública não corresponde à chave privada.
     if (len(chave_publica_configurada) != 65
             or not hmac.compare_digest(
                 chave_publica_derivada, chave_publica_configurada
@@ -67,10 +71,12 @@ def obter_configuracao_vapid():
     return chave_publica, vapid, email_responsavel
 
 
+# Produz um identificador não reversível para localizar a inscrição no banco.
 def hash_endpoint(endpoint):
     return hashlib.sha256(endpoint.encode('utf-8')).hexdigest()
 
 
+# Envia um aviso aos aparelhos inscritos e remove inscrições expiradas.
 def enviar_notificacao_novo_agendamento():
     inscricoes = db.obter_dados(
         'SELECT endpoint, p256dh, auth FROM barber_push_subscriptions'
@@ -91,6 +97,7 @@ def enviar_notificacao_novo_agendamento():
         'url': '/painel'
     })
 
+    # Envia individualmente para cada aparelho inscrito no serviço de push.
     for inscricao in inscricoes:
         try:
             resposta = webpush(
