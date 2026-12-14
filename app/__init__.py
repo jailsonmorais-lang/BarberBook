@@ -13,12 +13,12 @@ limiter = Limiter(
     default_limits=[],
     storage_uri='memory://')
 
+
 def create_app():
     load_dotenv()
     if os.getenv('FLASK_DEBUG') == '1':
         os.environ['OAUTHLIB_INSECURE_TRANSPORT'] = '1'
         os.environ['OAUTHLIB_RELAX_TOKEN_SCOPE'] = '1'
-
 
     app = Flask(__name__,
                 instance_relative_config=True,
@@ -42,8 +42,19 @@ def create_app():
     app.config.update(
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true'
-    ) # No painel da hospedagem = SESSION_COOKIE_SECURE=true
+        SESSION_COOKIE_SECURE=os.getenv(
+            'SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true'
+    )  # No painel da hospedagem = SESSION_COOKIE_SECURE=true
+
+    @app.get('/manifest.webmanifest')
+    def web_app_manifest():
+        resposta = app.send_static_file('manifest.webmanifest')
+        resposta.headers['Content-Type'] = 'application/manifest+json'
+        return resposta
+
+    @app.get('/favicon.ico')
+    def favicon():
+        return app.send_static_file('assets/favicon.ico/tesoura.ico')
 
     @app.before_request
     def protect_state_changing_requests():
@@ -64,7 +75,6 @@ def create_app():
         if '_csrf_token' not in session:
             session['_csrf_token'] = secrets.token_urlsafe(32)
         return {'csrf_token': session['_csrf_token']}
-
 
     from .clientes_routes import cliente_routes
     from .painel_routes import adm_routes

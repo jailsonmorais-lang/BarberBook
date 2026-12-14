@@ -18,6 +18,13 @@
     <meta property="og:url" content="https://barberbook-production-e0456e64.up.railway.app/">
     <meta property="og:type" content="website">
 
+    <meta name="theme-color" content="#211c24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="BarberBook">
+
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/barber_icon-180.png') }}">
+    <link rel="manifest" href="{{ url_for('web_app_manifest') }}">
+
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon.ico/tesoura.png') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/clientes.css') }}?v=202612102231">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}?v=20261208">
