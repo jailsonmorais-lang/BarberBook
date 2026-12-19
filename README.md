@@ -74,7 +74,9 @@ py -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-Crie um arquivo `.env` na raiz do projeto e configure as variáveis da próxima seção. Depois, inicie o aplicativo:
+Copie `.env.example` para `.env` (`Copy-Item .env.example .env`), substitua os valores de exemplo e mantenha
+`SESSION_COOKIE_SECURE=false` somente no desenvolvimento local via HTTP. Em
+produção HTTPS, configure `SESSION_COOKIE_SECURE=true`. Depois, inicie o aplicativo:
 
 ```powershell
 python main.py
@@ -109,7 +111,8 @@ GOOGLE_CLIENT_SECRET=seu_client_secret
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-O projeto aceita `DB_NAME` ou `DB_DATABASE` para o nome do banco. As tabelas e a conta administrativa não são criadas automaticamente: prepare o esquema MySQL e uma conta com o tipo de acesso de dono antes de usar o painel.
+O projeto aceita `DB_NAME` ou `DB_DATABASE` para o nome do banco. `SECRET_KEY`
+é obrigatória e deve ser única, aleatória e estável entre reinicializações.
 
 ### Envio de e-mail
 
@@ -133,9 +136,79 @@ Configure `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` no Google Cloud. Em produ�
 
 ## Banco de dados
 
-O aplicativo conecta ao MySQL durante a inicialização. Ele não cria tabelas nem executa migrações automaticamente. Antes de iniciar, o banco precisa estar disponível, com o esquema esperado pelo código e com uma conta autorizada para acessar o painel.
+Crie primeiro o banco MySQL e configure as variáveis de conexão. Para uma
+instalação nova, execute `schema.sql` nesse banco. O arquivo cria as tabelas
+`usuarios`, `agendamentos` e `barber_push_subscriptions`; ele não altera tabelas
+existentes nem substitui um processo de migração. Faça backup e revise o esquema
+antes de aplicar mudanças a uma instalação existente.
 
-Para permitir cadastro pelo Google sem número de WhatsApp, a coluna `usuarios.whatsapp` deve aceitar `NULL` e manter a restrição `UNIQUE` para números informados. O login grava `NULL` quando o Google não fornece esse dado; no MySQL, vários valores `NULL` são permitidos em um índice único.
+Crie a primeira conta administrativa interativamente, sem colocar a senha em
+argumentos ou no código:
+
+```powershell
+python scripts\create_admin.py
+```
+
+O comando exige que o esquema exista e usa as credenciais de banco configuradas
+no `.env`. Ele não transforma uma conta existente em administradora.
+
+Para instalações já existentes, confira que `usuarios.whatsapp` aceita `NULL`
+e mantém `UNIQUE`: o cadastro Google pode não fornecer esse dado.
+
+## Backups e restauração
+
+Backup significa uma cópia de segurança. Os nomes dos arquivos e das variáveis
+abaixo foram mantidos para que comandos e configurações existentes continuem
+funcionando.
+
+Configure um arquivo de opções MySQL **fora do repositório**, com permissão de
+leitura restrita ao usuário da aplicação/backup:
+
+```ini
+[client]
+host=seu-host
+port=3306
+user=usuario_de_backup
+password=sua_senha
+```
+
+No Windows, limite as permissões desse arquivo com as ACLs do sistema; não o
+coloque no `.env`, no Git ou na pasta pública do site. Configure o caminho em
+`MYSQL_CNF_FILE` e escolha um destino de backup protegido e criptografado. O
+Dump contém dados pessoais e o script não criptografa o arquivo por conta própria.
+
+O script requer `mysqldump` no `PATH`:
+
+```powershell
+$env:MYSQL_CNF_FILE = 'C:\caminho\seguro\mysql-client.cnf'
+$env:BACKUP_DIR = 'D:\Backups\BarberBook'
+python scripts\backup_mysql.py --retencao-dias 30
+```
+
+Para restaurar, `mysql` precisa estar no `PATH`. Use um banco de teste sempre que
+possível: a restauração pode substituir as tabelas do banco configurado.
+
+```powershell
+python scripts\restore_mysql.py 'D:\Backups\BarberBook\barberbook_20261217T120000Z.sql.gz' --confirmar-sobrescrita
+```
+
+O comando pede que você digite `RESTAURAR` antes de importar. Agende o backup
+diário pelo Agendador de Tarefas ou use os backups gerenciados pelo provedor de
+hospedagem. Para produção com mais de um processo/instância, configure um
+armazenamento compartilhado para o Flask-Limiter; `memory://` é local ao processo
+e perde os contadores quando ele reinicia.
+
+Defina retenção, acesso e criptografia dos backups conforme a operação. Faça
+restaurações de teste regularmente e registre o tempo necessário para voltar ao ar.
+
+## Aviso de privacidade
+
+O endpoint `/privacidade` mostra o modelo inicial em
+`app/templates/clientes/privacidade.html`. Configure `PRIVACY_CONTROLLER_NAME`,
+`PRIVACY_CONTACT_EMAIL` e `PRIVACY_EFFECTIVE_DATE` no ambiente antes de publicar.
+Revise o texto para refletir o responsável real, as finalidades e bases legais,
+fornecedores, retenção de dados e canal de solicitações. O texto incluído é um
+ponto de partida, não uma revisão jurídica.
 
 ## Deploy
 
@@ -180,7 +253,17 @@ Depois do deploy, abra o painel pelo domínio Railway e ative as notificações 
 
 ## Testes
 
-Não há uma suíte de testes automatizados configurada no repositório. Antes de publicar, teste manualmente login, recuperação de senha, login Google, agendamentos do cliente e do balcão, conflitos de horários e operações do painel usando o banco do ambiente.
+Execute os testes automatizados:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Os testes de rotas usam um banco simulado; eles não substituem o teste de
+integração com MySQL e serviços externos. Antes de cada publicação, valide em
+um ambiente de homologação: cadastro/login, recuperação de senha, Google OAuth,
+agendamento e conflitos de horário, cancelamento, agendamento de balcão,
+financeiro, notificações push, backup e restauração.
 
 ## Autor
 

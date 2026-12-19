@@ -116,9 +116,14 @@ dmypy.json
 [Ll]ib64
 [Ll]ocal
 [Ss]cripts
+# Mantém a pasta de scripts do projeto, sem incluir a do ambiente virtual.
+!/scripts/
 pyvenv.cfg
 .venv
 pip-selfcheck.json
 
 private_key.pem
 public_key.pem
+# Não envia cópias do banco para o Git.
+/backups/
+*.sql.gz

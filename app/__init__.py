@@ -50,8 +50,7 @@ def create_app():
         # Restringe acesso ao cookie e define as regras de envio entre sites.
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
-        SESSION_COOKIE_SECURE=os.getenv(
-            'SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true',
+        SESSION_COOKIE_SECURE=os.getenv('SESSION_COOKIE_SECURE', 'false').strip().lower() == 'true',
         # Define o prazo máximo dos cookies marcados como sessões permanentes.
         PERMANENT_SESSION_LIFETIME=timedelta(days=30)
     )  # No painel da hospedagem = SESSION_COOKIE_SECURE=true

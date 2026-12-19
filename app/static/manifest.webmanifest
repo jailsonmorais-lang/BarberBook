@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "BarberBook",
-  "short_name": "BarberBook",
+  "name": "Barbearia Morais",
+  "short_name": "Barbearia Morais",
   "description": "Agende seu horário na Barbearia Morais.",
   "start_url": "/",
   "scope": "/",

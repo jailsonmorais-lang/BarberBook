@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, app, render_template, request, jsonify, session, redirect, url_for
 from app.models import db
 from app.agenda_service import BARBEIROS, SERVICOS, config_dias, gerar_grade_horarios
+from app import limiter
 from mysql.connector.errors import IntegrityError
 from datetime import datetime, timedelta
 import pytz
@@ -33,6 +34,14 @@ def usuario_eh_dono():
 def json_dict():
     dados = request.get_json(silent=True)
     return dados if isinstance(dados, dict) else {}
+
+
+# Avisa quando o limite de tentativas do painel é atingido.
+@adm_routes.errorhandler(429)
+def limite_tentativas_login(_erro):
+    return jsonify({
+        'erro': 'Muitas tentativas de login. Aguarde um minuto e tente novamente.'
+    }), 429
 
 
 # Entrega a chave pública VAPID somente a um dono autenticado.
@@ -137,6 +146,12 @@ def logout():
 
 # Valida as credenciais e inicia uma sessão para uma conta com perfil de dono.
 @adm_routes.route('/login-painel', methods=['POST'])
+# Conta até cinco tentativas de login malsucedidas por minuto.
+@limiter.limit(
+    '5 per minute',
+    methods=['POST'],
+    deduct_when=lambda resposta: resposta.status_code == 401
+)
 def login_painel():
     try:
         dados_recebidos = json_dict()

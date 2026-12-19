@@ -5,9 +5,22 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token }}">
-    <title>Painel - Barbearia</title>
+    <title>Painel - Barbearia Morais</title>
 
-    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/favicon.ico/tesoura.png')}}">
+    <meta property="og:title" content="Barbearia Morais Admin">
+    <meta property="og:description" content="Acompanhe o painel administrativo da Barbearia Morais">
+    <meta property="og:image" content="https://barberbook-production-e0456e64.up.railway.app/static/og-adm.jpg">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:url" content="https://barberbook-production-e0456e64.up.railway.app/">
+    <meta property="og:type" content="website">
+
+    <link rel="manifest" href="{{ url_for('static', filename='painel.webmanifest') }}">
+    <meta name="theme-color" content="#211c24">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='assets/barber_admin-180.png') }}">
+
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='assets/barber_admin-192.png')}}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login-painel-adm.css') }}?v=202612102231">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/painel-adm.css') }}?v=202612102152">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/financeiro.css') }}?v=20261210">
